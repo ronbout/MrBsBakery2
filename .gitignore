@@ -1,0 +1,41 @@
+# Local Studio files and generated captures
+/PlaceBackups/*
+/Screenshots/*
+*.rbxl
+*.rbxlx
+*.lock.rbxl*
+*.rbxl*.lock
+*.rbxl*.tmp
+*.rbxm.lock
+*.rbxmx.lock
+*.tmp
+*.bak
+*.log
+*~
+
+# Generated test and tool output
+/Tests/Artifacts/
+/TestResults/
+/coverage/
+.cache/
+node_modules/
+__pycache__/
+.venv/
+sourcemap.json
+
+# Machine settings and private credentials
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/settings.json
+.idea/workspace.xml
+*.local
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+credentials.json
+secrets.json
+/secrets/
