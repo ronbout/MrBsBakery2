@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — Engineering Foundation (0.0.1 target)
+
+- Added strict server and client entry points with one shared startup message function. Verified one startup per context in Studio Play.
+- Added [repeatable checks](Tests/README.md) for formatting, lint, strict analysis, standalone tests and intentional failures. Verified bidirectional Script Sync for BakeryShared, BakeryServer and BakeryClient with matching disk folder names.
+- Simplified versioning to use Git source history and Roblox Studio experience history.
+
 ## Documentation refinements — no software version change
 
 - Defined first-cycle working capital, visible spending goals, after-hours choices and the long-term value of delegation.

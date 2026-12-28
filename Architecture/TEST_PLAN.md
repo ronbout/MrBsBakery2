@@ -2,7 +2,7 @@
 
 [Operating guide](../AGENTS.md) · [Game plan](GAME_PLAN.md) · [Architecture](ARCHITECTURE.md) · [Status](../README.md)
 
-**Planning status.** These are required checks and proposed fixtures, not implemented tests or reports of success. Version 0.0.0 has a [historical physical audit](BASELINE_INVENTORY.md). No new software milestone has begun. Read [milestone gates](#milestone-gates) for the minimum scope at each version and [commercial readiness](#commercial-readiness) for release evidence.
+**Evidence.** See the [historical physical audit](BASELINE_INVENTORY.md) and [foundation verification](../Tests/README.md). The scenarios below define requirements. Read [milestone gates](#milestone-gates) for the minimum scope at each version and [commercial readiness](#commercial-readiness) for release evidence.
 
 ## Environments and isolation
 
@@ -34,6 +34,13 @@ Use development-only fixtures to select editions and starts, grant funds, unlock
 A case verifies one behavior or failure condition. Multiple assertions can establish that behavior. Give each executable case a descriptive, selectable name under its stable requirement ID. Begin with explicit, deterministic inputs and fresh mutable state. Clean up isolated resources, including on failure. A case must run by itself and in any suite order without relying on earlier output. Report the case, fixture, action, expected and observed values and relevant resource or transition. Keep broader scenarios to catch integration errors.
 
 Document the runner's individual-case selector and suite invocation when verified. Developers remain responsible for testing. An optional human or AI reviewer can derive examples and expected outcomes from these requirements and public contracts before reading implementation code. Use independently worked quantities and boundary examples rather than copying the algorithm under test. Review correctness and gaps in coverage separately. Reproduce confirmed findings in durable regression cases. No special vendor, subscription, parallel simulation or mandatory second reviewer is required.
+
+### Future engineering improvements
+
+These opportunities are separate from the 0.0.1 acceptance gates.
+
+- As development environments expand, reduce reliance on machine-specific tool paths and editor caches.
+- Target 0.0.2 for aggregate failure reporting. Keep each automated case independently runnable. In suite mode, continue after individual failures, report all failed cases together and return a failing exit status if any case failed.
 
 ## Engineering and content cases
 
@@ -227,14 +234,14 @@ Requires 0.4.0 and an authorized isolated commercial target. Prove permanent cos
 Requires 0.5.0. Evaluate the selected polished edition without new speculative systems.
 
 - **Automated** — Full applicable regression set, cross-edition fixtures, model checks and profile compatibility. Record exclusions for optional cases explicitly.
-- **Manual demonstration** — Apply the commercial gate below. Review A–O coverage, player evidence, supported devices, recovery rehearsals and coordinated release record.
+- **Manual demonstration** — Apply the commercial gate below. Review A–O coverage, player evidence, supported devices and recovery rehearsals.
 
 ### 1.0.0 — Commercial Release
 
 Requires accepted 0.9.0 and explicit release authorization. Freeze the approved candidate except verified fixes. Exclude new feature work.
 
 - **Automated** — Rerun affected regressions plus critical startup, economic, persistence, commerce and compatibility checks on the exact release revision.
-- **Manual demonstration** — Confirm matching Git, place and backup records, publication authorization and recovery procedure. After authorized publication verify safe new and returning sessions, catalog, sales, analytics and errors without destructive live tests.
+- **Manual demonstration** — Confirm publication authorization and the recovery procedure. After authorized publication verify safe new and returning sessions, catalog, sales, analytics and errors without destructive live tests.
 
 ## Commercial readiness
 

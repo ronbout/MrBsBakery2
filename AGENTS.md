@@ -18,7 +18,7 @@ The [baseline inventory](Architecture/BASELINE_INVENTORY.md) records history. Ne
 ## Studio and source safety
 
 - Before a Studio change, verify the connected place, universe, name, mode and intended target. Stop the affected action on mismatch. Separate Edit-mode changes from transient Play tests. Protect unrelated experiences, assets, plugin data and `TestService.LuauLSP_Settings`.
-- Establish or change Script Sync only within an explicitly authorized assignment. Check both sides, direction, conflicts and a recoverable backup before the first sync. Use the three [source roots](Architecture/ARCHITECTURE.md#source-layout). Keep physical assets, GUI instances and local tools outside them. Inspect what Studio actually created.
+- Establish or change Script Sync only within an explicitly authorized assignment. Check both sides, direction, conflicts and recovery options before the first sync. Stop if unsaved work could be lost. Use the three [source roots](Architecture/ARCHITECTURE.md#source-layout). Keep physical assets, GUI instances and local tools outside them. Inspect what Studio actually created.
 - Do not modify developer preferences, global settings, editor extensions, Git configuration or unrelated workspace settings to make a check pass. Discover existing tools first. Obtain authorization for installations, external changes, paid actions, publication, pushing and history rewrites. Never expose credentials or player records.
 - No production data in ordinary Studio tests. Use memory by default. Follow [test isolation](Architecture/TEST_PLAN.md#environments-and-isolation) for persistent tests, commerce and development shortcuts.
 
@@ -34,6 +34,8 @@ The [baseline inventory](Architecture/BASELINE_INVENTORY.md) records history. Ne
 - Make [independent verification](Architecture/TEST_PLAN.md#atomic-tests-and-independent-review) possible through public contracts. Document how to run one case and the suite. Derive expectations from requirements, separate from implementation logic. Outside review is optional and never replaces developer tests.
 
 ## Finish and maintain
+
+- Git maintains source history and Roblox Studio maintains experience history. Ron includes the relevant Roblox place version and useful context in Git commit messages. Local `.rbxl` backups are discretionary and reserved for exceptionally significant milestones.
 
 - Check the diff, untracked files and staged state. Keep changes scoped and commits small, coherent and descriptive when authorized. No secrets, machine settings, backups or generated test artifacts. Do not stage or commit without authorization. Never discard unrelated changes.
 - Record an approved change in its owning specification first. Update dependent tests and links in the same change. Keep unresolved product choices explicit. Preserve the historical inventory. Update README status and CHANGELOG when supported by evidence. Track software, content, profile, plan and asset revisions independently. A target version is not a completed release.

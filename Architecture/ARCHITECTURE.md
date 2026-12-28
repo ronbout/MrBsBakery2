@@ -51,15 +51,15 @@ A saved profile serializes the durable parts of this state. Do not maintain inde
 
 ## Source layout
 
-The intended Script Sync roots below are future mappings. Verify the two sides, file conventions and actual instance types in 0.0.1. No existing mapping is implied.
+Use matching folder names on disk and in Studio. During authorized setup choose the ScriptSync parent because Studio appends each selected folder name. Verify all paths, sources and instance types before changing selection.
 
 | Repository path | Studio destination | Responsibility |
 | --- | --- | --- |
-| `ScriptSync/Shared` | `ReplicatedStorage/BakeryShared` | Pure shared contracts, protocol, unit and display helpers |
-| `ScriptSync/Server` | `ServerScriptService/BakeryServer` | Server bootstrap, references, content, configuration, catalog, domain, application, validation and adapters |
-| `ScriptSync/Client` | `StarterPlayer/StarterPlayerScripts/BakeryClient` | Client bootstrap, logical actions, controllers, views and presentation |
+| `ScriptSync/BakeryShared` | `ReplicatedStorage/BakeryShared` | Pure shared contracts, protocol, unit and display helpers |
+| `ScriptSync/BakeryServer` | `ServerScriptService/BakeryServer` | Server bootstrap, references, content, configuration, catalog, domain, application, validation and adapters |
+| `ScriptSync/BakeryClient` | `StarterPlayer/StarterPlayerScripts/BakeryClient` | Client bootstrap, logical actions, controllers, views and presentation |
 
-Use `ServerBootstrap.server.luau`, `ClientBootstrap.local.luau` and ordinary `.luau` ModuleScripts after verifying [Script Sync conventions](https://create.roblox.com/docs/scripting/sync). Keep tests in `Tests` outside commercial roots. Use `Tools` only for justified project tooling. Keep model templates in server storage, live representations and anchors in the world, UI instances in the appropriate UI containers. Scripts and folders sync separately from models, attributes and tags. Coordinate the place and Git revisions.
+Use `ServerBootstrap.server.luau`, `ClientBootstrap.local.luau` and ordinary `.luau` ModuleScripts after verifying [Script Sync conventions](https://create.roblox.com/docs/scripting/sync). Keep tests in `Tests` outside commercial roots. Use `Tools` only for justified project tooling. Keep model templates in server storage, live representations and anchors in the world, UI instances in the appropriate UI containers. Scripts and folders sync separately from models, attributes and tags.
 
 ### Dependencies and readiness
 
@@ -241,7 +241,7 @@ Use memory for ordinary Studio and the initial headless milestones. No productio
 - Never initialize defaults on a read failure. Check compatibility before mutation. Migrate a copy sequentially, validate all references and invariants, then save safely. Rebuild indexes from the one allocation set. Validate held resources and attempts before resuming. Recreate employee tasks from durable assignments when applicable.
 - New jobs take current definitions. Resume compatible old resolved plans or migrate explicitly. Preserve unsupported possessions and value. Move displaced objects safely to storage only after resolving active bindings. Suspend unsafe work for explicit recovery. Never silently replace or delete paid content. Unsupported newer profiles must not be written.
 
-**Release record.** Pair version, Git commit, place version, matching local backup, schema and reader ranges, plan and asset revisions, active edition, commerce mappings and test evidence. Verify restoration as a unit. Restoring a place cannot undo data writes. Roll back only to a compatible reader and assets. Otherwise forward-repair with a compatible reader. See [Roblox player data guidance](https://create.roblox.com/docs/cloud-services/data-stores/player-data-purchasing).
+**Recovery compatibility.** Verify restoration with compatible schema and reader ranges, plan and asset revisions, active edition and commerce mappings. Restoring a place cannot undo data writes. Roll back only to a compatible reader and assets. Otherwise forward-repair with a compatible reader. See [Roblox player data guidance](https://create.roblox.com/docs/cloud-services/data-stores/player-data-purchasing).
 
 ## Commerce boundary
 

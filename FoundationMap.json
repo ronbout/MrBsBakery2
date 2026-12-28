@@ -1,0 +1,69 @@
+{
+  "name": "Bakery",
+  "className": "DataModel",
+  "children": [
+    {
+      "name": "ReplicatedStorage",
+      "className": "ReplicatedStorage",
+      "children": [
+        {
+          "name": "BakeryShared",
+          "className": "Folder",
+          "children": [
+            {
+              "name": "Startup",
+              "className": "ModuleScript",
+              "filePaths": [
+                "ScriptSync/BakeryShared/Startup.luau"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ServerScriptService",
+      "className": "ServerScriptService",
+      "children": [
+        {
+          "name": "BakeryServer",
+          "className": "Folder",
+          "children": [
+            {
+              "name": "ServerBootstrap",
+              "className": "Script",
+              "filePaths": [
+                "ScriptSync/BakeryServer/ServerBootstrap.server.luau"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "StarterPlayer",
+      "className": "StarterPlayer",
+      "children": [
+        {
+          "name": "StarterPlayerScripts",
+          "className": "StarterPlayerScripts",
+          "children": [
+            {
+              "name": "BakeryClient",
+              "className": "Folder",
+              "children": [
+                {
+                  "name": "ClientBootstrap",
+                  "className": "LocalScript",
+                  "filePaths": [
+                    "ScriptSync/BakeryClient/ClientBootstrap.local.luau"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
