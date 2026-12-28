@@ -1,5 +1,10 @@
 # Changelog
 
+## Documentation refinements — no software version change
+
+- Defined first-cycle working capital, visible spending goals, after-hours choices and the long-term value of delegation.
+- Added independent economy checks, atomic test guidance and optional reviewer separation. The completed baseline remains 0.0.0.
+
 ## Documentation update — no software version change
 
 - Established the [operating guide](AGENTS.md), [game plan](Architecture/GAME_PLAN.md), [architecture](Architecture/ARCHITECTURE.md) and [test plan](Architecture/TEST_PLAN.md).

@@ -18,7 +18,7 @@ The intended appeal is the combination of making something visibly personal, see
 
 | Moment | Intended experience | Evidence to seek |
 | --- | --- | --- |
-| First minute | Arrive in a welcoming, stocked bakery early in the morning. Make a meaningful choice and start preparing something. | Can a new player begin without a lecture or compulsory shopping trip? |
+| First minute | Arrive in a welcoming bakery with basic equipment and limited supplies early in the morning. Make a meaningful choice and start preparing something. | Can a new player begin without a lecture or compulsory shopping trip? |
 | First five minutes | See a product transform, finish it, stock the display, open and observe a purchase. | Does the player connect the sale to their own work? |
 | First fifteen minutes | Choose between another batch, a request, supplies and a visible improvement. | What does the player voluntarily do after the first payment? |
 | First business day | Balance preparation against opening, serve customers, close and understand the day's earnings and spending. | Can the player reach tomorrow without waiting through the night? |
@@ -47,6 +47,14 @@ The 24-hour simulated clock progresses during active play, including preparation
 - Offer advance to the following morning independently of the home. Preview relevant processing, order and schedule consequences. Resolve unsafe activities before proceeding and confirm the advance. Safe unattended processing can finish. Further hands-on work stays pending. Burning and spoilage start disabled.
 - A later bed interaction may invoke the same action. Arbitrary destination selection, meal-period demand and detailed work shifts are deferred. [Clock rules](ARCHITECTURE.md#clock-and-business) define the precise boundaries.
 
+### Choosing what comes next
+
+After manual or scheduled closing and resolution of current customer service, offer a choice to keep working, explore the neighborhood where a real destination is available, or advance to morning through the usual preview and confirmation. Explain what is available outside. A short summary may show revenue and spending. Show only meaningful actions. Let players return to the choices without repeatedly interrupting someone who continued working. Closing alone never advances time or abandons work.
+
+Early owners spend much of the day personally serving customers. Make evening exploration worthwhile as the community grows through inviting lighting, warm storefronts, encounters and discoveries at different hours. Do not lock the player inside during business hours. Make the consequences of leaving understandable given active work and available coverage. Extensive evening activities are deferred.
+
+**Long-term reward of delegation.** Beyond higher output and revenue, employees should give players greater control of their time. Partial coverage could permit short daytime outings. A well-staffed shop could leave room for creative projects, relationships and personal interests under lighter supervision. Staff management, payroll and autonomous operation remain deferred.
+
 ## Economy and progression
 
 Begin with one currency balance, separate spending categories and configured selling prices. A simple Market exposes pack quantity, price, stock and resulting supply. Unlocking access and paying for replenishment are different decisions. Support finite and unlimited supplies. Manufacturing can substitute for purchased components where approved.
@@ -54,6 +62,22 @@ Begin with one currency balance, separate spending categories and configured sel
 Give players competing worthwhile uses for profits, including recipe variety, production or display capacity, furnishings and personal expression. Avoid a compulsory single upgrade sequence. Show earnings and purchases clearly. Cash movement and profit are different measures. Future pricing, margin reports and employee budgets can add depth.
 
 **Guaranteed recovery is required in every supported configuration.** With zero balance, no paid stock or finished goods and movable appliances stored, the player must still be able to access free inputs, complete an attainable preparation, reach a buyer or equivalent return, earn positive net income and resume ordinary progression. This must survive rearrangement, season changes and limited display space. A simple no-bake house specialty is a candidate. Select the actual route during the first simulation milestone that proves recovery. No loans, Robux or developer rescue commands.
+
+### First profitable cycle
+
+Start small. Configure basic equipment, one or two currently producible recipes and limited stock sufficient for the intended first batch and its sales. The first ordinary successful cycle must pay for **all three** rewards together, from its own sales.
+
+1. **Sustainability.** Replace consumed ingredients and other necessary consumables through real purchases and be able to repeat the original batch.
+2. **Growth.** Buy a previously insufficient ingredient that makes at least one additional recipe genuinely producible with existing stations, capabilities, permissions and supporting stock. No surprise purchase or unrelated achievement. Both routes must then be feasible as alternative next choices. They may share the same supplies.
+3. **Aspiration.** Keep a meaningful positive discretionary surplus after both purchases, with a configurable minimum. Where practical, offer something attractive within reach and something more valuable worth saving for.
+
+This is a guarantee of opportunity for each supported introductory route, not a mandatory purchase sequence or a profit promise for every later decision. Players may specialize, save, stock up, improve equipment or choose cosmetics. Keep the separate recovery guarantee even when the first cycle succeeds. Tune ingredients, yields, pack sizes, prices and surplus through playtests. See [working capital](ARCHITECTURE.md#introductory-working-capital).
+
+### Early goals and feedback
+
+Let players see a curated selection of future opportunities before they can afford them, from ingredients and recipe access to production or display capacity, furnishings and personal cosmetics. Include home upgrades only when relevant. Make benefits, price, shortfall, unmet conditions, ownership and current usability easy to distinguish. Keep deliberate discoveries hidden. Avoid artificial scarcity, purchase pressure and a catalog full of distant promises.
+
+Teach through actual costs and choices. Optional feedback can acknowledge sales, show what needs replacing, preview the recipe an affordable ingredient enables and show spending money left or progress toward a chosen goal. Distinguish projections from purchases. No mandatory financial report, upgrade or tutorial. Test whether players see the tradeoff between spending today and saving for their own next goal. Wording, layout and timing remain open.
 
 ## Customers, community and home
 
@@ -104,10 +128,10 @@ The [milestone gates](TEST_PLAN.md#milestone-gates) own dependencies, exclusions
 | 0.0.0 — Physical Baseline | Clean development copy with provisional world retained. Completed. |
 | 0.0.1 — Engineering Foundation | Repeatable development and verification workflow. Next, unstarted at documentation approval. |
 | 0.0.2 — Typed Catalog and Configuration | Vary the starting bakery and a seasonal override through definitions. |
-| 0.0.3 — Inventory and Headless Production | Prove manufacture, partial sale and positive-income recovery without a world. |
+| 0.0.3 — Inventory and Headless Production | Prove partial sales, replenishment, expansion, surplus and separate recovery without a world. |
 | 0.1.0 — First Playable Bakery | Complete and repeat a physical bake-to-sale loop. Begin player observations here. |
 | 0.2.0 — Cooking Experience and Composable Production | Make and personalize products with reusable components and competing jobs. |
-| 0.3.0 — Persistence and Daily Business | Leave, return, close and reach tomorrow safely. |
+| 0.3.0 — Persistence and Daily Business | Leave, return and choose what to do after closing, including reaching tomorrow safely. |
 | 0.4.0 — Progression and Community | Earn recognition, improve the bakery and meet returning neighbors. |
 | 0.5.0 — Commercial Integration | Buy, verify and restore an advertised cosmetic. |
 | 0.9.0 — Commercial Readiness Candidate | Decide whether player and commercial evidence support release. |

@@ -28,8 +28,10 @@ The [baseline inventory](Architecture/BASELINE_INVENTORY.md) records history. Ne
 - Specify public inputs and returns. Validate unknown external values before use. No unjustified `any`, casts or diagnostic suppressions. Document any necessary exception narrowly with reason and verification.
 - Prefer focused modules and explicit dependencies composed by the designated startup scripts. No circular imports, hidden initialization, mutable global registries or gameplay scripts scattered in models and GUI objects.
 - Keep the domain independent of engine services and presentation. One authority per fact, one allocation record per claim. Validate before a non-yielding commit. Treat client input as intent. Never let a UI copy, preview model or animation determine a sale, selection or production result.
-- Prefer the smallest change that demonstrates the requested outcome. Avoid speculative frameworks and parallel test implementations. Add a regression case for a corrected defect.
+- Prefer the smallest change that demonstrates the requested outcome. Avoid speculative frameworks and parallel test implementations. Give every confirmed defect, including independent findings, durable regression coverage.
 - Discover and record actual tooling and versions. Apply the project's formatter and run strict Luau analysis, linting (Selene where adopted), relevant automated tests and appropriate integration checks. Distinguish formatter, linter, type checker and test runner. No single one substitutes for the others. Do not reformat unrelated files.
+- Own developer verification. Write descriptive, individually runnable cases with deterministic, isolated setup, explicit expectations and actionable failures. Test one behavior per case, using related assertions as needed. Keep integration scenarios alongside them.
+- Make [independent verification](Architecture/TEST_PLAN.md#atomic-tests-and-independent-review) possible through public contracts. Document how to run one case and the suite. Derive expectations from requirements, separate from implementation logic. Outside review is optional and never replaces developer tests.
 
 ## Finish and maintain
 

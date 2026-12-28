@@ -77,6 +77,10 @@ Use `ServerBootstrap.server.luau`, `ClientBootstrap.local.luau` and ordinary `.l
 
 Use the same composition boundary incrementally. Omit adapters for features outside the milestone. 0.0.2 resolves content without a world. 0.0.3 runs production and a sale without a player, navigation or production persistence. Connect the proven domain at 0.1.0.
 
+### Public verification boundary
+
+Expose the same commands, outcomes and read-only queries in headless and live composition. A reviewer should be able to establish starting conditions, advance controlled time and observe stock, claims, capabilities, order and balance changes without inspecting private indexes. Keep expected results independent of implementation algorithms. The verification boundary grants no privileged client access.
+
 ## Identity and content
 
 Use small, statically shaped named reference catalogs for authoring. Keep autocomplete and missing-member checks by preserving named fields. A declaration supplies the sole stable namespaced ID. Its definition uses that reference, never an independently repeated ID. Runtime IDs are serialized strings. Luau string aliases document intent but do not prevent swapping IDs. Use discriminated relationships and checked resolution at boundaries. Do not compare reconstructed table references by object identity.
@@ -114,6 +118,22 @@ Split or merge only compatible quantities, preserving allocations, history, cost
 **Possession contract** — individual ID, possession definition ID, acquisition method and actual UTC date, applicable edition, offer or transaction, optional selected appearance. An entitlement can confer continuing access without creating an individual object. One assignment per individual object is stored, installed at a location and placement slot with orientation, or equipped to an actor slot. A building, a location, an owned object and a placement are distinct. Check permitted location type, unlocked area, utilities, dimensions, orientation, clearance, vacancy and access before an atomic move. Protect active bindings. Removal moves to storage. Use stable anchors for predefined expansion areas. No free construction system required.
 
 **Equipment chain** — possession → definition → optional equipment specification → capability provisions and capacity slots. Only instance improvements belong to mutable equipment state. Compute effective limits from registered upgrades. An appearance change preserves functionality. Distinguish batch capacity from simultaneous independent slots and shared settings. A second tray cannot demand conflicting temperatures in a common chamber. Match capability, parameter range, product dimensions, load unit, slot capacity, installation, actor access and current allocations. Return separate reasons for incompatible and temporarily busy. Commit processing parameters at start. Apply later upgrades to future work.
+
+### Introductory working capital
+
+Each supported effective start identifies an intended recipe and batch, starting stock and balance, ordinary sale conditions, a growth ingredient and candidate recipe, and a meaningful positive minimum surplus. Resolve these through actual definitions, available offers and quantities. Validate the opening route separately from the zero-cash recovery invariant. See [introductory acceptance](TEST_PLAN.md#introductory-economy).
+
+- Count only realized ordinary receipts from the configured batch. Sum completed partial sales once. Unsold units have inventory value but contribute no cash. Exclude bonuses, gifts, promotions, premium access and exceptional demand.
+- For each finite resource, compare the initial quantity with usable remaining stock after the batch. Restore the full consumed quantity, including mandatory consumables. Aggregate shared needs once. Use the least-cost **available whole-pack** combination covering each shortfall, respecting eligibility and purchase limits. Keep extra units in inventory. Do not price fractional packs or allow leftover free stock to substitute for replacement.
+- Price the additional ingredient in accessible packs sufficient for the new route, counting actual supporting inventory after replenishment. Charge every required outlay once. Verify the original and additional route separately from the same resulting state through the normal planner and execution rules.
+- **Incremental surplus = realized receipts − mandatory cycle cash expenses − actual replenishment spend − expansion spend.** It must meet the configured positive minimum. With no unrelated transactions, final balance equals starting balance plus that surplus. Neither opening cash nor the zero acquisition cost of free stock can make up a deficit. Check affordability as each payment falls due.
+- Cash flow includes whole packs. Inventory retains unused value. Profit reporting separately recognizes costs attributable to units sold and applicable operating expenses. Never count an ingredient purchase twice as both cash expense and stock replacement in the surplus calculation.
+
+### Catalog and feasibility
+
+Expose a filtered server projection of visible opportunities with benefit, applicable price, affordability, shortfall (greater of zero and price minus spendable balance for ordinary currency), eligibility reasons, already-owned state and usability. Recompute after sales, purchases, stock changes and unlocks. Suppress deliberately hidden entries. Server commands recheck current terms, rights and funds even after a valid preview.
+
+Discovery determines what the player knows. Permanent recipe access comes from the existing rights and progression rules. Ingredient possession is a quantity fact. Production feasibility also depends on free supporting quantities, legal variants, capacity and accessible compatible stations. Buying stock can change feasibility without conferring an entitlement. A preview of a feasible recipe or purchase never commits spending.
 
 ## Production planning
 
@@ -185,6 +205,8 @@ Player priority, accepted deadlines, assignment policy, waiting age and stable t
 Maintain active elapsed time, a monotonic simulated calendar with configurable rate, and separate real UTC for acquisition history and real availability. Derive the 24-hour day and business-period boundaries. Ordinary active time advances while closed. Start with generous finite preparation via morning time, guidance and rate. Offline elapsed time causes no routine progression. Resolve each timed operation to a due instant under its declared policy at start. Preserve its due instant and clock together or an equivalent remaining duration, never two competing timers. A rate change must not replay completed events.
 
 **Schedule, override, status.** Store editable opening and closing times and automatic flags separately from actual Closed, Open or Closing state. Default to manual opening and automatic closing. A schedule reminder does not open a manual bakery. Sign and menu submit the same command. A manual decision suppresses conflicting automatic action for that business day. An early opening still allows normal closing. A deliberate reopening after close is a new decision. Clear expired overrides at the next configured business boundary. Closing stops arrivals and resolves current service. Preparation and accepted promises continue.
+
+**After service.** When Closing reaches Closed, publish one decision opportunity keyed to that closure, including manual and scheduled transitions. Initial closed state is not a closure. The client can show available choices after active interactions, remember dismissal for that occurrence and allow voluntary reopening of the choices. Repeated state updates must not prompt again. Revalidate the actual state before acting. Continuing work or visiting a reachable destination preserves production, orders and normal clock progression. Only explicit advance invokes the preview below. No employee or neighborhood simulator is required.
 
 ### Advance to morning
 
