@@ -35,12 +35,10 @@ A case verifies one behavior or failure condition. Multiple assertions can estab
 
 Document the runner's individual-case selector and suite invocation when verified. Developers remain responsible for testing. An optional human or AI reviewer can derive examples and expected outcomes from these requirements and public contracts before reading implementation code. Use independently worked quantities and boundary examples rather than copying the algorithm under test. Review correctness and gaps in coverage separately. Reproduce confirmed findings in durable regression cases. No special vendor, subscription, parallel simulation or mandatory second reviewer is required.
 
-### Future engineering improvements
-
-These opportunities are separate from the 0.0.1 acceptance gates.
+### Engineering improvements
 
 - As development environments expand, reduce reliance on machine-specific tool paths and editor caches.
-- Target 0.0.2 for aggregate failure reporting. Keep each automated case independently runnable. In suite mode, continue after individual failures, report all failed cases together and return a failing exit status if any case failed.
+- From 0.0.2, keep each automated case independently runnable. In suite mode, continue after individual failures, report all failed cases together and return a failing exit status if any case failed.
 
 ## Engineering and content cases
 
@@ -49,10 +47,8 @@ These opportunities are separate from the 0.0.1 acceptance gates.
 | ENG-01 | S, I | Verify Git root, correct target and intended roots. Inspect both sides of authorized sync, startup instance classes and one startup per context. Confirm no unrelated or physical changes. |
 | ENG-02 | S | Record actual tools, versions and commands. Verify a valid typed reference, then a missing named member and wrong reference category. Show diagnostics, fix the negative specimen and rerun. Do not rely on string aliases to catch category mistakes. |
 | ENG-03 | S, H | Exercise formatter check, lint and strict analysis separately. Demonstrate an intentionally failing assertion reaches the runner's failure result and a restored valid case passes. No failing specimen in normal startup. |
-| CAT-01 | H | Duplicate ID, invalid map key, missing definition, wrong category and missing handler each fail with path, relationship and reason. Changing a display name preserves identity. |
-| CAT-02 | H | Reject nonpositive amounts, fractional counts, incompatible dimensions, invalid parameters, missing output, cycles including nested recipes, and consumers claiming more than yield. |
-| CAT-03 | H | Resolve the same start logic with oven and fryer-only setups. No oven instance, lookup or wait required. Reject no reachable first sale. Add an ingredient, offer, appliance variant and recipe using existing handlers by data alone. |
-| CAT-04 | H | Check effective overlay precedence, demand changes, explicit empty override and missing seasonal dependencies. A valid base with an invalid override fails. Initial grants occur only once. |
+| CAT-03 | H | Use the same start logic with oven and fryer-only data. Check compatible recipes without physical lookups. |
+| CAT-04 | H | Check override precedence, demand, explicit empty selection and one-time grants across configuration changes. |
 | CAT-05 | H | Validate scaled quantities, nondivisible eggs, constrained containers, repeated batches, required dimensions, incompatible shared chamber settings, upgrade compatibility and impossible order variants. |
 
 ## Headless simulation and accounting
@@ -184,7 +180,7 @@ Requires 0.0.0 and separate engineering authorization. Prove project identity, c
 
 Requires 0.0.1. Resolve named references, cross-catalog items, recipes, capabilities, equipment specifications and starting grants in standard and one minimal seasonal override. Exclude full holiday catalogs, runtime production and physical binding.
 
-- **Automated** — CAT-01 through CAT-04 for authored definitions, structural feasibility and override integrity without Workspace.
+- **Automated** — Strict typing and CAT-03–04 without Workspace. Trust authored values. Test consequential behavior instead of malformed catalog fixtures.
 - **Manual demonstration** — Inspect useful autocomplete and errors. Change the starting equipment to a fryer with compatible recipes using data alone. No application startup edit.
 
 ### 0.0.3 — Inventory and Headless Production

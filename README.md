@@ -1,8 +1,8 @@
 # Mr. B's Bakery - Development
 
-Version 0.0.0 — Physical Baseline
+Version 0.0.1 — Engineering Foundation approved
 
-The development copy retains provisional art and world geometry. The legacy gameplay has been removed. The physical hierarchy does not define software boundaries. **0.0.1 — Engineering Foundation** passed ENG-01 through ENG-03 in the development workspace. All three Script Sync roots are connected here. The implementation remains unreleased.
+The development copy retains provisional art and world geometry. **0.0.2 — Typed Catalog and Configuration** is implemented for review. The [catalog checks](Tests/README.md#typed-catalog-and-configuration) cover logical bakery starts without binding physical equipment.
 
 ## Start here
 

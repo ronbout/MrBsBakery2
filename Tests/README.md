@@ -1,4 +1,12 @@
-# Engineering Foundation verification
+# Developer verification
+
+## Typed Catalog and Configuration
+
+Run `./Tools/Verify.ps1 -Controls` or select one case with `.cache/luau/luau.exe Tests/Run.luau -a CAT-03/fryer-only`. All seven cases passed together and individually. Two injected assertion failures appeared together with exit 1 while later cases still ran.
+
+CAT-03 and CAT-04 cover equipment compatibility, seasonal overrides and one-time grants. In [Content](../ScriptSync/BakeryServer/Content.luau), set `ActiveSeason` to true for the fryer and rings. Restore false for the oven and buns. No production, cash flow or persistence is simulated.
+
+## Engineering Foundation
 
 Target 0.0.1 · 2026-12-28 · Windows · PowerShell 7.6.9 · Git 2.47.1.windows.1 · working tree based on `f6fc6c4`.
 
@@ -16,7 +24,7 @@ Run from the Git root. [Verify.ps1](../Tools/Verify.ps1) uses existing Windows V
 
 The first command checks formatting, lint, Roblox analysis with [FoundationMap.json](../FoundationMap.json), standard Luau analysis and the suite. Maintain the analysis map alongside the [source layout](../Architecture/ARCHITECTURE.md#source-layout). It describes static paths only. Studio owns actual sync. Tests load the same pure Startup module by relative path without Studio services. The two messages are independent expectations. Unknown selectors fail.
 
-- **ENG-02 · S · pass.** The named Source reference passed. Temporary copies changing Source to Missing and Result each exited 1 with a missing key and an Output versus Input category mismatch respectively. Restored strict analysis passed.
+- **ENG-02 · S · pass.** Luau LSP offered Oven and Fryer for `Content.Equipment.`. Temporary tests referencing a missing appliance or passing flour as equipment each exited 1. Restored strict analysis passed.
 - **ENG-03 · S/H · pass.** StyLua applied and checked Luau syntax. Selene reported zero errors, warnings and parse errors. Strict Luau LSP analysis passed both platforms. The CLI reports disabled file watching and no engine definitions on the standard platform. Neither affects these one-shot checks. A temporary server expectation of “deliberate mismatch” produced exit 1 with the case name and actual “[Bakery] Server bootstrap started”. Both normal cases passed. Controls run outside sync and clean up in finally blocks.
 
 ## Studio demonstration

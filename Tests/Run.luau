@@ -1,24 +1,45 @@
 --!strict
 
 local message = require("../ScriptSync/BakeryShared/Startup")
+local catalogCases = require("./CatalogCases")
 
-type Case = { Name: string, Context: "Server" | "Client", Expected: string }
-local cases: { Case } = {
-	{ Name = "ENG-03/server-message", Context = "Server", Expected = "[Bakery] Server bootstrap started" },
-	{ Name = "ENG-03/client-message", Context = "Client", Expected = "[Bakery] Client bootstrap started" },
-}
+type Case = { Name: string, Run: () -> () }
+local cases: { Case } = {}
+local function startup(name: string, context: "Server" | "Client", expected: string)
+	local case: Case = {
+		Name = name,
+		Run = function()
+			local actual = message(context)
+			assert(actual == expected, `message({context}) expected '{expected}', got '{actual}'`)
+		end,
+	}
+	table.insert(cases, case)
+end
+startup("ENG-03/server-message", "Server", "[Bakery] Server bootstrap started")
+startup("ENG-03/client-message", "Client", "[Bakery] Client bootstrap started")
+for _, case in catalogCases do
+	table.insert(cases, case)
+end
 
 local selector: string? = ...
 local count = 0
+local failures: { string } = {}
+local seen: { [string]: boolean } = {}
 for _, case in cases do
+	assert(not seen[case.Name], `Duplicate case: {case.Name}`)
+	seen[case.Name] = true
 	if selector == nil or selector == case.Name then
-		local actual = message(case.Context)
-		assert(
-			actual == case.Expected,
-			`{case.Name} message({case.Context}) expected '{case.Expected}', got '{actual}'`
-		)
-		print("PASS", case.Name)
 		count += 1
+		local ok, reason = pcall(case.Run)
+		if ok then
+			print("PASS", case.Name)
+		else
+			table.insert(failures, `FAIL {case.Name}: {reason}`)
+		end
 	end
 end
 assert(count > 0, `Unknown test: {selector}`)
+print(`{count} cases, {#failures} failed`)
+if #failures > 0 then
+	error(table.concat(failures, "\n"), 0)
+end

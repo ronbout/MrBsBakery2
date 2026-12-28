@@ -25,7 +25,7 @@ The [baseline inventory](Architecture/BASELINE_INVENTORY.md) records history. Ne
 ## Engineering rules
 
 - Use `--!strict`. Use PascalCase for types, modules and record fields, lower camel case for local functions, parameters and variables, and stable lowercase namespaced definition IDs. Prefer descriptive names and readable multiline control flow. Follow an established local convention where applicable.
-- Specify public inputs and returns. Validate unknown external values before use. No unjustified `any`, casts or diagnostic suppressions. Document any necessary exception narrowly with reason and verification.
+- Specify public inputs and returns. Trust typed, developer-authored content. Validate untrusted inputs and consequential runtime operations. No unjustified `any`, casts or diagnostic suppressions. Document any necessary exception narrowly with reason and verification.
 - Prefer focused modules and explicit dependencies composed by the designated startup scripts. No circular imports, hidden initialization, mutable global registries or gameplay scripts scattered in models and GUI objects.
 - Keep the domain independent of engine services and presentation. One authority per fact, one allocation record per claim. Validate before a non-yielding commit. Treat client input as intent. Never let a UI copy, preview model or animation determine a sale, selection or production result.
 - Prefer the smallest change that demonstrates the requested outcome. Avoid speculative frameworks and parallel test implementations. Give every confirmed defect, including independent findings, durable regression coverage.

@@ -25,7 +25,7 @@ try {
             [IO.File]::WriteAllText((Join-Path $PWD $path), $source.Replace($before, $after))
             $output = & $program @options $path 2>&1 | Out-String
             $status = $LASTEXITCODE
-            Write-Host "Control exit $status $output"
+            Write-Host "Control exit $status" ($output -split "\r?\n" -notmatch '^PASS\s' -join "`n")
             if ($status -eq 0 -or $output -notmatch $pattern) { throw "Expected $pattern" }
         } finally {
             Remove-Item -LiteralPath $path
@@ -37,9 +37,9 @@ try {
     Invoke-Check $server @('analyze', '--platform', 'roblox', '--sourcemap', 'FoundationMap.json', '--definitions', "@roblox=$definitions", 'ScriptSync')
     Invoke-Check $server ($standard + 'Tests')
     if ($Controls) {
-        Test-Rejection Tests/References.luau references.Source references.Missing $server $standard 'TypeError:.*Missing'
-        Test-Rejection Tests/References.luau references.Source references.Result $server $standard '(?s)TypeError:.*Output.*Input'
-        Test-Rejection Tests/Run.luau '[Bakery] Server bootstrap started' 'deliberate mismatch' $runner @() 'ENG-03/server-message.*deliberate mismatch.*Server bootstrap started'
+        Test-Rejection Tests/CatalogCases.luau 'Content.Equipment.Fryer' 'Content.Equipment.Missing' $server $standard 'TypeError:.*Missing'
+        Test-Rejection Tests/CatalogCases.luau 'Content.Equipment.Fryer' 'Content.Items.Flour' $server $standard '(?s)TypeError:.*Equipment.*Item'
+        Test-Rejection Tests/Run.luau '[Bakery]' 'deliberate mismatch' $runner @() '(?s)(?=.*PASS\s+CAT-04/grant-once)(?=.*cases, 2 failed).*FAIL ENG-03/server-message:.*deliberate mismatch.*Server bootstrap started.*FAIL ENG-03/client-message:.*deliberate mismatch.*Client bootstrap started'
         Invoke-Check $server ($standard + 'Tests')
     }
     Invoke-Check $runner @('Tests/Run.luau')

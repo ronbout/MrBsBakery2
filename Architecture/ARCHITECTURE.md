@@ -28,7 +28,7 @@ Each row names a responsibility. Small modules can serve several related respons
 
 | Fact | Authority and requests | Durable or rebuilt |
 | --- | --- | --- |
-| Definition identity, effective configuration | Registry and resolver at startup | Reload published catalog and edition |
+| Definition identity, effective configuration | Named definitions and server configuration | Reload published catalog and edition |
 | Currency, costs paid, financial entries | Finance on approved sales, purchases and grants | Balance and necessary records persist |
 | Achievements, statistics, unlock eligibility | Progression evaluates committed outcomes | Earned facts persist, current eligibility derived |
 | Rights, possession identity and acquisition history | Ownership accepts authorized grants, reconciles platform evidence | Persist records, recheck platform rights |
@@ -67,10 +67,10 @@ Use `ServerBootstrap.server.luau`, `ClientBootstrap.local.luau` and ordinary `.l
 
 `Bootstrap → Roblox adapters → integration contracts`
 
-`Reference declarations → authored definitions → registration → resolution → effective validation` describes data flow. Definitions import named references. They never require each other to resolve reciprocal relationships. No domain module imports a bootstrap, controller, world service or persistence implementation. Supply time, movement, storage, randomness and IDs through small explicit arguments. No dependency framework required.
+Use direct named references between typed definitions. Avoid circular imports. No domain module imports a bootstrap, controller, world service or persistence implementation. Supply time, movement, storage, randomness and IDs through small explicit arguments. No dependency framework required.
 
 1. Select the authorized environment and compose the necessary adapters. Use memory by default in Studio.
-2. Load declarations, base, supported seasons and legacy content. Reject duplicates before building maps. Resolve and validate, select the server edition, apply allowed overlays, then validate the effective catalog and starting paths.
+2. Select the server configuration and apply the relevant seasonal and edition defaults.
 3. In physical mode validate required bindings and assets. In headless mode validate logical contracts without waiting for models.
 4. Establish safe profile access. Distinguish confirmed new player from failure. Validate, migrate and restore. Apply configured starting grants once only for a new profile.
 5. Rebuild indexes, due events and tasks. Reconcile rights, bind presentations and send the initial projection. Unlock gameplay only when authoritative state is safe. Degrade unavailable optional features independently.
@@ -83,7 +83,7 @@ Expose the same commands, outcomes and read-only queries in headless and live co
 
 ## Identity and content
 
-Use small, statically shaped named reference catalogs for authoring. Keep autocomplete and missing-member checks by preserving named fields. A declaration supplies the sole stable namespaced ID. Its definition uses that reference, never an independently repeated ID. Runtime IDs are serialized strings. Luau string aliases document intent but do not prevent swapping IDs. Use discriminated relationships and checked resolution at boundaries. Do not compare reconstructed table references by object identity.
+Use named typed definitions for autocomplete and missing-member checks. Declare each stable namespaced ID once on its definition. Reference definitions directly in authored data and serialize IDs as strings. Check IDs at external boundaries. Do not compare reconstructed table references by object identity.
 
 | Conceptual contract | Example |
 | --- | --- |
@@ -94,11 +94,11 @@ Use small, statically shaped named reference catalogs for authoring. Keep autoco
 | Runtime relationship | `EquipmentSlot(possessionId = oven-7, slotId = chamber-1)` |
 | Separate instance | `InventoryLot(lotId = lot-42, itemId = item.flour, quantity = 500)` |
 
-Check every key and reference, including maps, options, overlays, local operation/output pairs, handler keys, roles, placements and asset targets. Validate quantity dimensions, operation parameters and cross-definition compatibility. Reject missing handlers, duplicate or dangling declarations and unreachable required content. Report a stable diagnostic category, configuration, definition path, offending reference, expected relationship and actual reason. Never silently discard bad references.
+Trust developer-authored definitions and starting conditions. Use strict types and focused behavior tests instead of a startup catalog audit. Validate untrusted requests, saved IDs and consequential operations against current server state before committing changes.
 
 ### Configurations and editions
 
-- Keep all still-supported definitions registered. A season is recurring, an edition is a specific release, a collection groups merchandise. Returning classics keep identity. Unique annual merchandise retains its own definition or appearance ID and acquisition record.
+- Keep supported definitions available. A season is recurring, an edition is a specific release, a collection groups merchandise. Returning classics keep identity. Unique annual merchandise retains its own definition or appearance ID and acquisition record.
 - Resolve base defaults, then season, then edition using explicit permitted operations such as replacing a default, changing a featured list or multiplying demand. Avoid a generic recursive merge. Keep structural environment constraints intact. In customizable spaces player selection, including explicit empty, wins over defaults. Existing possessions retain selected appearances or compatible definition defaults.
 - Separately query existence, initial offer, ownership, supply access, use now, demand and automatic appearance. Switching edition changes offers, appearance, packaging, clothing, customer weights and approved rules. It does not revoke rights or change installed appliance capabilities.
 - Select the global edition at initialization. Real calendar availability and simulation day are independent. New starting configurations do not reissue grants to existing players.

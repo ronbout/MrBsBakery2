@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased — Engineering Foundation (0.0.1 target)
+## Unreleased — Typed Catalog and Configuration (0.0.2 target)
+
+- Added direct typed definitions, equipment compatibility and one-time starting grants for oven and fryer-only configurations. Trusted content needs no startup catalog audit.
+- Added selectable catalog tests and aggregate failure reporting.
+
+## Version 0.0.1 — Engineering Foundation
 
 - Added strict server and client entry points with one shared startup message function. Verified one startup per context in Studio Play.
 - Added [repeatable checks](Tests/README.md) for formatting, lint, strict analysis, standalone tests and intentional failures. Verified bidirectional Script Sync for BakeryShared, BakeryServer and BakeryClient with matching disk folder names.
