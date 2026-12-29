@@ -6,6 +6,7 @@ export type Capability = "capability.bake" | "capability.fry" | "capability.hand
 export type Equipment = { Id: string, Capability: Capability, Minimum: number, Maximum: number, CapacityGrams: number }
 export type Recipe = {
 	Id: string,
+	LockReason: string?,
 	Capability: Capability,
 	Celsius: number,
 	Ingredients: { { Item: Item, Grams: number } },
@@ -18,7 +19,7 @@ export type Start = {
 	Equipment: Equipment,
 	Opening: Recipe,
 	Growth: Recipe,
-	Recovery: Recipe,
+	OtherRecipes: { Recipe },
 	Offers: { Offer },
 	Stock: { [string]: number },
 	Balance: number,

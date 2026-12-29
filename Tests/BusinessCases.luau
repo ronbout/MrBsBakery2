@@ -4,8 +4,16 @@ local Bakery = require("../ScriptSync/BakeryServer/Bakery")
 local Catalog = require("../ScriptSync/BakeryServer/Catalog")
 local Content = require("../ScriptSync/BakeryServer/Content")
 
-local standard = Catalog.Resolve(Content.Standard)
-local seasonal = Catalog.Resolve(Content.Standard, Content.Seasonal)
+-- Small fixed fixtures keep accounting and timing expectations independent of play tuning.
+local function fixture(config: Catalog.Configuration)
+	local start = table.clone(config.Start)
+	start.Stock = { ["item.flour"] = 60 }
+	start.Opening = table.clone(start.Opening)
+	start.Opening.Seconds = 10
+	return Catalog.Resolve(start)
+end
+local standard = fixture(Catalog.Resolve(Content.Standard))
+local seasonal = fixture(Catalog.Resolve(Content.Standard, Content.Seasonal))
 local flour, sugar = Content.Items.Flour.Id, Content.Items.Sugar.Id
 local bun = Content.Recipes.Bun.Id
 local offers = Content.Offers
@@ -16,49 +24,55 @@ local function equal(actual: unknown, expected: unknown, label: string)
 end
 
 local function cook(shop: Shop, id: string, recipe: Catalog.Recipe)
-	assert(shop.Reserve(id, recipe.Id))
+	assert(shop.Gather(id, recipe.Id))
 	assert(shop.Prepare(id))
 	assert(shop.Begin(id))
 	assert(shop.AdvanceTo(shop.View().Time + recipe.Seconds))
 end
 
-local function reservation()
-	local shop = Bakery.New(standard)
-	assert(shop.Plan(bun))
-	equal(shop.Available(flour), 60, "preview leaves flour free")
-	assert(shop.Reserve("a", bun))
-	equal(shop.View().Stock[flour], 60, "on hand after reservation")
-	equal(shop.Available(flour), 0, "available after reservation")
-	equal(shop.Reserve("b", bun), false, "competing claim")
-	assert(shop.Release("a"))
-	equal(shop.Prepare("a"), false, "stale preparation")
-	equal(shop.Available(flour), 60, "released flour")
+local function gatherAndReturn()
+	local start = table.clone(Content.Standard)
+	start.Stock = { [flour] = 120, [sugar] = 10 }
+	start.Balance = 5
+	local shop = Bakery.New(Catalog.Resolve(start))
+	assert(shop.Gather("a", start.Growth.Id))
+	equal(shop.View().Stock[flour], 60, "flour after gathering")
+	equal(shop.View().Stock[sugar], 0, "sugar after gathering")
+	assert(shop.Buy("pack", offers.Flour.Id))
+	equal(shop.View().Stock[flour], 180, "purchase while carrying")
+	assert(shop.ReturnIngredients("a"))
+	equal(shop.View().Stock[flour], 240, "returned flour plus purchase")
+	equal(shop.View().Stock[sugar], 10, "returned sugar")
+	equal(shop.ReturnIngredients("a"), false, "duplicate return")
+	equal(shop.Prepare("a"), false, "cannot mix returned ingredients")
 end
 
 local function consumeOnce()
 	local shop = Bakery.New(standard)
-	assert(shop.Reserve("a", bun))
+	assert(shop.Gather("a", bun))
+	equal(shop.View().Stock[flour], 0, "removed when gathered")
 	assert(shop.Prepare("a"))
 	equal(shop.Prepare("a"), false, "replayed preparation")
-	equal(shop.View().Stock[flour], 0, "consumed exactly 60g")
-	equal(shop.Available(flour), 0, "claim closed")
+	equal(shop.ReturnIngredients("a"), false, "cannot return dough")
+	equal(shop.View().Stock[flour], 0, "preparation leaves pantry untouched")
 end
 
 local function rejection()
 	local shop = Bakery.New(standard)
-	equal(shop.Reserve("sweet", standard.Start.Growth.Id), false, "missing sugar")
-	equal(shop.Available(flour), 60, "no partial flour claim")
+	equal(shop.Gather("sweet", standard.Start.Growth.Id), false, "missing sugar")
+	equal(shop.View().Stock[flour], 60, "missing sugar leaves flour intact")
 	equal(shop.Buy("order", offers.Sugar.Id), false, "unfunded order")
-	equal(shop.Available(sugar), 0, "unpaid stock")
+	equal(shop.View().Stock[sugar] or 0, 0, "unpaid stock")
 	equal(shop.View().Balance, 0, "no overdraft")
+	assert(shop.Gather("sweet", bun), "failed gather left hands or batch ID occupied")
 end
 
 local function station()
-	local start = table.clone(Content.Standard)
+	local start = table.clone(standard.Start)
 	start.Stock = { [flour] = 120 }
 	local shop = Bakery.New(Catalog.Resolve(start))
 	for _, id in { "a", "b" } do
-		assert(shop.Reserve(id, bun))
+		assert(shop.Gather(id, bun))
 		assert(shop.Prepare(id))
 	end
 	assert(shop.Begin("a"))
@@ -73,40 +87,48 @@ local function station()
 	equal(shop.View().Due, 20, "second batch clock")
 end
 
-local function prepareDates(shop: Shop, id: string)
-	assert(shop.Buy("dates-" .. id, offers.Dates.Id))
-	assert(shop.Reserve(id, Content.Recipes.DateBite.Id))
+local function withHand(config: Catalog.Configuration)
+	local start = table.clone(config.Start)
+	start.Stock = { [flour] = 180, [sugar] = 20 }
+	start.Growth = table.clone(standard.Start.Growth)
+	start.OtherRecipes = {}
+	start.Growth.Capability = "capability.hand"
+	start.Growth.Seconds = 5
+	return Bakery.New(Catalog.Resolve(start))
+end
+local function prepareHand(shop: Shop, id: string)
+	assert(shop.Gather(id, standard.Start.Growth.Id))
 	assert(shop.Prepare(id))
 end
 
 local function handFinishesFirst()
-	local shop = Bakery.New(standard)
-	assert(shop.Reserve("oven", bun))
+	local shop = withHand(standard)
+	assert(shop.Gather("oven", bun))
 	assert(shop.Prepare("oven"))
 	assert(shop.Begin("oven"))
-	prepareDates(shop, "first")
+	prepareHand(shop, "first")
 	assert(shop.Begin("first"))
-	prepareDates(shop, "second")
+	prepareHand(shop, "second")
 	equal(shop.Begin("second"), false, "hands already busy")
 	assert(shop.AdvanceTo(5))
 	local v = shop.View()
-	equal(v.Goods["item.date_bite"], 1, "first bite finished")
+	equal(v.Goods["item.sweet_bun"], 3, "first hand batch finished")
 	equal(v.Goods["item.bun"], 0, "buns still cooking")
 	equal(v.Occupied, "oven", "hand completion kept oven occupied")
 	equal(v.Due, 10, "oven deadline unchanged")
 	assert(shop.Begin("second"))
 	assert(shop.AdvanceTo(10))
-	assert(shop.Sell("bite", "second", 1))
+	assert(shop.Sell("hand batch", "second", 1))
 	assert(shop.Sell("buns", "oven", 3))
 end
 
 local function applianceFinishesFirst()
-	local shop = Bakery.New(seasonal)
-	assert(shop.Reserve("fryer", seasonal.Start.Opening.Id))
+	local shop = withHand(seasonal)
+	assert(shop.Gather("fryer", seasonal.Start.Opening.Id))
 	assert(shop.Prepare("fryer"))
 	assert(shop.Begin("fryer"))
 	assert(shop.AdvanceTo(8))
-	prepareDates(shop, "hand")
+	prepareHand(shop, "hand")
 	assert(shop.Begin("hand"))
 	assert(shop.AdvanceTo(10))
 	local v = shop.View()
@@ -114,23 +136,23 @@ local function applianceFinishesFirst()
 	equal(v.Occupied, nil, "fryer released")
 	equal(v.HandOccupied, "hand", "hand work still active")
 	equal(v.HandDue, 13, "hand deadline unchanged")
-	equal(shop.Sell("early", "hand", 1), false, "no premature bite")
+	equal(shop.Sell("early", "hand", 1), false, "no premature hand batch")
 	assert(shop.AdvanceTo(13))
-	assert(shop.Sell("bite", "hand", 1))
+	assert(shop.Sell("hand batch", "hand", 1))
 end
 
 local function handStartsFirst()
-	local shop = Bakery.New(standard)
-	prepareDates(shop, "hand")
+	local shop = withHand(standard)
+	prepareHand(shop, "hand")
 	assert(shop.Begin("hand"))
 	equal(shop.View().Occupied, nil, "hand work leaves oven free")
-	assert(shop.Reserve("oven", bun))
+	assert(shop.Gather("oven", bun))
 	assert(shop.Prepare("oven"))
 	assert(shop.Begin("oven"))
 	assert(shop.AdvanceTo(15))
 	equal(shop.View().HandOccupied, nil, "hands released")
 	equal(shop.View().Occupied, nil, "oven released")
-	assert(shop.Sell("bite", "hand", 1))
+	assert(shop.Sell("hand batch", "hand", 1))
 	assert(shop.Sell("buns", "oven", 3))
 end
 
@@ -139,7 +161,7 @@ local function completionOnce()
 	cook(shop, "a", standard.Start.Opening)
 	assert(shop.Sell("all", "a", 3))
 	equal(shop.Begin("a"), false, "cannot reprocess sold batch")
-	equal(shop.Reserve("a", bun), false, "cannot reuse completed ID")
+	equal(shop.Gather("a", bun), false, "cannot reuse completed ID")
 	assert(shop.AdvanceTo(10))
 	assert(shop.AdvanceTo(20))
 	equal(shop.View().Goods["item.bun"], 0, "no replay output after sellout")
@@ -167,9 +189,9 @@ local function cycle(config: Catalog.Configuration)
 	equal(shop.View().Revenue, 10, "two ordinary sales")
 	assert(shop.Buy("restock", offers.Flour.Id))
 	equal(shop.Buy("restock", offers.Flour.Id), false, "duplicate pack purchase")
-	equal(shop.Available(flour), 120, "one whole flour pack")
+	equal(shop.View().Stock[flour], 120, "one whole flour pack")
 	equal(shop.Plan(start.Growth.Id), nil, "expansion still needs sugar")
-	assert(shop.Plan(start.Opening.Id))
+	assert(shop.Plan(start.Opening.Id) ~= nil, "Opening recipe should be stocked")
 	assert(shop.Buy("expand", offers.Sugar.Id))
 	equal(shop.View().Spent, 8, "pack charges")
 	equal(shop.View().Balance, 2, "spendable surplus")
@@ -200,22 +222,25 @@ local function recovery()
 	for _, config in { standard, seasonal } do
 		local start = table.clone(config.Start)
 		start.Stock = {}
-		start.Balance = 0
-		local shop = Bakery.New(Catalog.Resolve(start), true)
-		equal(shop.Plan(start.Opening.Id), nil, "stored appliance unavailable")
-		for _, id in { "one", "two" } do
-			assert(shop.Buy("dates-" .. id, offers.Dates.Id))
-			cook(shop, id, start.Recovery)
-			assert(shop.Sell("sale-" .. id, id, 1))
-		end
+		local shop = Bakery.New(Catalog.Resolve(start))
+		assert(shop.UseEmergencyFlour(), "depleted pantry")
+		assert(not shop.UseEmergencyFlour(), "duplicate emergency flour")
+		assert(shop.Gather("batch", start.Opening.Id))
+		assert(not shop.UseEmergencyFlour(), "ingredients in hand")
+		assert(shop.Prepare("batch"))
+		assert(not shop.UseEmergencyFlour(), "prepared food")
+		assert(shop.Begin("batch"))
+		assert(not shop.UseEmergencyFlour(), "active appliance")
+		assert(shop.AdvanceTo(10))
+		assert(not shop.UseEmergencyFlour(), "unsold goods")
+		assert(shop.Sell("sale", "batch", 3))
+		assert(not shop.UseEmergencyFlour(), "can afford flour")
 		assert(shop.Buy("restock", offers.Flour.Id))
-		equal(shop.Available(flour), 120, "recovery purchase")
-		equal(shop.View().Balance, 1, "two date bites less flour")
 	end
 end
 
 return {
-	{ Name = "SIM-01/reserve-release", Run = reservation },
+	{ Name = "SIM-01/gather-return", Run = gatherAndReturn },
 	{ Name = "SIM-01/consume-once", Run = consumeOnce },
 	{ Name = "SIM-01/one-slot", Run = station },
 	{ Name = "SIM-01/hand-first", Run = handStartsFirst },

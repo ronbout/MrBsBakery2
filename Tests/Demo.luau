@@ -15,11 +15,10 @@ local function show(event: string)
 	local v = shop.View()
 	print(
 		string.format(
-			"%3ds  %-23s %4dg/%3dg  %3dg  %5d  %5d  %5d  %s",
+			"%3ds  %-23s %4dg  %3dg  %5d  %5d  %5d  %s",
 			v.Time,
 			event,
 			v.Stock[items.Flour.Id] or 0,
-			shop.Available(items.Flour.Id),
 			v.Stock[items.Sugar.Id] or 0,
 			v.Goods[start.Opening.Product.Id] or 0,
 			v.Goods[start.Growth.Product.Id] or 0,
@@ -31,8 +30,8 @@ end
 
 local function produce(id: string, recipe: Catalog.Recipe)
 	print("\n" .. recipe.Id)
-	assert(shop.Reserve(id, recipe.Id))
-	show("Reserved")
+	assert(shop.Gather(id, recipe.Id))
+	show("Gathered")
 	assert(shop.Prepare(id))
 	show("Prepared")
 	assert(shop.Begin(id))
@@ -44,7 +43,7 @@ local function produce(id: string, recipe: Catalog.Recipe)
 	show("Finished")
 end
 
-print(`{start.Equipment.Id} | {start.Opening.Product.Name} batches | flour = on hand/free`)
+print(`{start.Equipment.Id} | {start.Opening.Product.Name} batches`)
 print("Time  Action                     Flour   Sugar  Plain  Sweet  Coins  Station")
 show("Opening")
 produce("first", start.Opening)
@@ -63,17 +62,12 @@ produce("sweet", start.Growth)
 local depleted = table.clone(start)
 depleted.Balance = 0
 depleted.Stock = {}
-local recovery = Bakery.New(Catalog.Resolve(depleted), true)
-print("\nRecovery | empty pantry, zero coins, appliance stored")
-for i = 1, 2 do
-	local id = "snack-" .. i
-	assert(recovery.Buy("dates-" .. i, offers.Dates.Id))
-	assert(recovery.Reserve(id, depleted.Recovery.Id))
-	assert(recovery.Prepare(id))
-	assert(recovery.Begin(id))
-	assert(recovery.AdvanceTo(assert(recovery.View().HandDue, "missing hand due time")))
-	assert(recovery.Sell("sale-" .. i, id, 1))
-	print(`Hand-prepared and sold a date bite: {recovery.View().Balance} coins`)
-end
+local recovery = Bakery.New(Catalog.Resolve(depleted))
+assert(recovery.UseEmergencyFlour())
+assert(recovery.Gather("rain", start.Opening.Id))
+assert(recovery.Prepare("rain"))
+assert(recovery.Begin("rain"))
+assert(recovery.AdvanceTo(start.Opening.Seconds))
+assert(recovery.Sell("sale", "rain", 1))
 assert(recovery.Buy("flour", offers.Flour.Id))
-print(`Bought {recovery.Available(items.Flour.Id)}g flour, {recovery.View().Balance} coin left`)
+print(`Rainy-day flour funded a new pack: {recovery.View().Stock[items.Flour.Id]}g`)

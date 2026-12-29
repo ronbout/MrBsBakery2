@@ -40,3 +40,15 @@ The [baseline inventory](Architecture/BASELINE_INVENTORY.md) records history. Ne
 - Check the diff, untracked files and staged state. Keep changes scoped and commits small, coherent and descriptive when authorized. No secrets, machine settings, backups or generated test artifacts. Do not stage or commit without authorization. Never discard unrelated changes.
 - Record an approved change in its owning specification first. Update dependent tests and links in the same change. Keep unresolved product choices explicit. Preserve the historical inventory. Update README status and CHANGELOG when supported by evidence. Track software, content, profile, plan and asset revisions independently. A target version is not a completed release.
 - Report changes, decisions, commands and environments used, results, failed or unavailable checks, remaining risks and next gate. Identify anything skipped and why. Do not claim compilation, synchronization, testing, publication or approval without evidence.
+
+## Physical Object Organization
+
+- Group the constituent parts of each independently identifiable
+  physical object into a meaningfully named Model.
+- Organize the Explorer hierarchy around objects a developer would
+  reasonably expect to select, move, modify, duplicate or remove
+  as a unit.
+- Do not scatter components of unrelated objects throughout a
+  common parent container.
+- Apply these principles to both Studio-built and runtime-generated
+  objects.

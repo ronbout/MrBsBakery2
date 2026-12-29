@@ -1,5 +1,13 @@
 # Developer verification
 
+## First Playable Bakery
+
+Run `./Tools/Verify.ps1 -Controls` or select a [shop case](ShopCases.luau) with `.cache/luau/luau.exe Tests/Run.luau -a UX-06/reinvest`. Start one Studio player using the standard oven. The physical binding uses the existing BakeOven preview in Play, Register and BakeryCustomer. The seasonal fryer remains headless until a matching installation exists.
+
+Begin with 120 g flour. While the first tray bakes, prepare another. Change recipes and collect the original directly. Park the tray at Finish, load the second and check Stock and Kitchen. Stock the case, open, serve a waiting customer at the register, close, reopen and reinvest. Check a mixed case and retry stocking after a sale.
+
+Desktop Studio covered overlapping work, parking, manual service and sweet buns. The iPhone 7 simulator used on-screen actions with keyboard movement. Observe an uncoached player on hardware before judging discoverability.
+
 ## Inventory and Headless Production
 
 From the project root, run either demo, one case or the full checks.
@@ -13,7 +21,7 @@ From the project root, run either demo, one case or the full checks.
 
 [Demo](Demo.luau) and [business cases](BusinessCases.luau) call the server's [Bakery](../ScriptSync/BakeryServer/Bakery.luau) directly. Use one instance per temporary bakery, unique batch and transaction IDs, and absolute simulated seconds. Retry with the same ID. The server owns the clock, recipes and prices.
 
-Both sample starts sell two of three goods for 10 coins. Whole packs cost 5 for flour and 3 for sugar. After two more batches expect four plain and three sweet goods, 10 g sugar and 2 coins. Skipping sugar leaves 5 coins. Independently, two hand-prepared date bites fund flour from zero with the appliance stored.
+Both demos sell two goods for 10 coins and spend 5 on flour and 3 on sugar. After two more batches expect four plain and three sweet goods, 60 g flour, 10 g sugar and 2 coins. A separate depleted bakery uses rainy-day flour to fund an ordinary pack.
 
 ## Typed Catalog and Configuration
 

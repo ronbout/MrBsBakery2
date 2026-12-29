@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — First Playable Bakery (0.1.0 target)
+
+- Connected three movable display cases to individual stock, labels and Kitchen counts. Each case holds 12 products.
+- Disabled unaffordable purchases and unavailable station actions. The register and sign require free hands. Finished trays can stay in the oven until there is room.
+- Replaced automatic routing with local station actions. Mix and shape dough, leave trays on the bench, and collect independently of recipe choice.
+- Added ingredient commitments, a kitchen overview and a 12-product case. The physical sign controls customer arrivals. Removed the business clock and schedules.
+- Replaced free Market dates and date bites with emergency pantry flour. Added regression tests for interrupted production, full displays and manual checkout. Customers wait for service and the sign stays open until they are served.
+
 ## Unreleased — Inventory and Headless Production (0.0.3 target)
 
 - Fixed hand preparation blocking the oven or fryer. Each resource now finishes and becomes available independently.

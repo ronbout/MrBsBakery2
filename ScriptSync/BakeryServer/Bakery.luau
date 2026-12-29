@@ -16,61 +16,37 @@ local function new(config: Catalog.Configuration, stored: boolean?)
 	local now = 0
 	local slots: { [string]: Slot } = {}
 	local batches: { [string]: Batch } = {}
-	local reservations: { [string]: Amounts } = {}
+	local heldId: string? = nil
+	local heldCosts: Amounts = {}
 	local receipts: { [string]: boolean } = {}
 	local recipes: { [string]: Catalog.Recipe } = {}
-	for _, recipe in { start.Opening, start.Growth, start.Recovery } do
+	local menu = { start.Opening, start.Growth, table.unpack(start.OtherRecipes) }
+	for _, recipe in menu do
 		recipes[recipe.Id] = recipe
 	end
 
-	local function available(item: string): number
-		local free = stock[item] or 0
-		for _, claim in reservations do
-			free -= claim[item] or 0
-		end
-		return free
-	end
-
-	-- Preview and reserve use the same check. No state changes until all inputs fit.
-	local function plan(recipeId: string): (Amounts?, string)
+	local function plan(recipeId: string): (Amounts?, string, "Ready" | "Missing" | "Locked")
 		local recipe = recipes[recipeId]
 		if not recipe then
-			return nil, "Unknown recipe"
+			return nil, "Unknown recipe", "Locked"
+		end
+		if recipe.LockReason then
+			return nil, recipe.LockReason, "Locked"
 		end
 		if recipe.Capability ~= "capability.hand" and (not equipment or not Catalog.Supports(equipment, recipe)) then
-			return nil, "No compatible equipment"
+			return nil,
+				if recipe.Capability == "capability.fry" then "Requires a fryer" else "Requires an oven",
+				"Locked"
 		end
 		local needs: Amounts = {}
 		for _, ingredient in recipe.Ingredients do
 			local id = ingredient.Item.Id
 			needs[id] = (needs[id] or 0) + ingredient.Grams
-			if needs[id] > available(id) then
-				return nil, "Short of " .. id
+			if needs[id] > (stock[id] or 0) then
+				return nil, "Not enough " .. string.lower(ingredient.Item.Name), "Missing"
 			end
 		end
-		return needs, ""
-	end
-
-	local function reserve(batchId: string, recipeId: string): (boolean, string)
-		if batchId == "" or batches[batchId] then
-			return false, "Invalid or reused batch ID"
-		end
-		local claim, reason = plan(recipeId)
-		if not claim then
-			return false, reason
-		end
-		reservations[batchId] = claim
-		batches[batchId] = { Recipe = recipes[recipeId], Cost = 0, Remaining = 0, Prepared = false }
-		return true, ""
-	end
-
-	local function release(batchId: string): (boolean, string)
-		if not reservations[batchId] then
-			return false, "No reservation"
-		end
-		reservations[batchId] = nil
-		-- Retain the ID so a late prepare cannot affect a new reservation.
-		return true, ""
+		return needs, "", "Ready"
 	end
 
 	-- Keep rounding residue with the remaining units until the last one leaves.
@@ -78,20 +54,51 @@ local function new(config: Catalog.Configuration, stored: boolean?)
 		return math.floor(cost * amount / total)
 	end
 
-	local function prepare(batchId: string): (boolean, string)
-		local claim = reservations[batchId]
-		if not claim then
-			return false, "No reservation"
+	local function gather(batchId: string, recipeId: string): (boolean, string)
+		if heldId or batchId == "" or batches[batchId] then
+			return false, "Hands full or invalid batch ID"
 		end
-		local batch = batches[batchId]
-		for item, grams in claim do
+		local needs, reason = plan(recipeId)
+		if not needs then
+			return false, reason
+		end
+		local total = 0
+		for item, grams in needs do
 			local cost = portion(costs[item] or 0, grams, stock[item])
 			stock[item] -= grams
 			costs[item] = (costs[item] or 0) - cost
-			batch.Cost += cost
+			heldCosts[item] = cost
+			total += cost
 		end
-		batch.Prepared = true
-		reservations[batchId] = nil
+		batches[batchId] = { Recipe = recipes[recipeId], Cost = total, Remaining = 0, Prepared = false }
+		heldId = batchId
+		return true, ""
+	end
+
+	local function returnIngredients(batchId: string): (boolean, string)
+		if heldId ~= batchId then
+			return false, "No ingredients in hand"
+		end
+		local batch = batches[batchId]
+		for _, input in batch.Recipe.Ingredients do
+			stock[input.Item.Id] += input.Grams
+		end
+		for item, cost in heldCosts do
+			costs[item] += cost
+		end
+		batch.Cost = 0
+		table.clear(heldCosts)
+		heldId = nil
+		return true, ""
+	end
+
+	local function prepare(batchId: string): (boolean, string)
+		if heldId ~= batchId then
+			return false, "No ingredients in hand"
+		end
+		batches[batchId].Prepared = true
+		table.clear(heldCosts)
+		heldId = nil
 		return true, ""
 	end
 
@@ -143,27 +150,74 @@ local function new(config: Catalog.Configuration, stored: boolean?)
 		return true, ""
 	end
 
-	local function buy(receipt: string, offerId: string): (boolean, string)
+	local function checkout(receipt: string, cart: unknown): (boolean, string)
 		if receipt == "" or receipts[receipt] then
 			return false, "Invalid or reused receipt"
 		end
+		if type(cart) ~= "table" or not next(cart) then
+			return false, "Empty cart"
+		end
+		local packs: Amounts = {}
+		local lines = 0
+		for id, quantity in cart do
+			if type(id) ~= "string" or type(quantity) ~= "number" or quantity <= 0 or quantity % 1 ~= 0 then
+				return false, "Invalid cart"
+			end
+			packs[id] = quantity
+			lines += 1
+		end
+		local total = 0
 		for _, offer in start.Offers do
-			if offer.Id == offerId then
-				if balance < offer.Price then
-					return false, "Insufficient funds"
-				end
-				local item = offer.Item.Id
-				stock[item] = (stock[item] or 0) + offer.Grams
-				costs[item] = (costs[item] or 0) + offer.Price
-				balance -= offer.Price
-				spent += offer.Price
-				receipts[receipt] = true
-				return true, ""
+			if packs[offer.Id] then
+				total += offer.Price * packs[offer.Id]
+				lines -= 1
 			end
 		end
-		return false, "Unknown offer"
+		if lines ~= 0 then
+			return false, "Unknown offer"
+		end
+		if total > balance then
+			return false, "Insufficient funds"
+		end
+		for _, offer in start.Offers do
+			local quantity = packs[offer.Id]
+			if quantity then
+				local item = offer.Item.Id
+				stock[item] = (stock[item] or 0) + offer.Grams * quantity
+				costs[item] = (costs[item] or 0) + offer.Price * quantity
+			end
+		end
+		balance -= total
+		spent += total
+		receipts[receipt] = true
+		return true, ""
 	end
 
+	-- Both introductory specialties have a plain flour-only opening batch.
+	local flour = start.Opening.Ingredients[1]
+	local function needsEmergencyFlour(): boolean
+		if not equipment or (stock[flour.Item.Id] or 0) >= flour.Grams or heldId or next(slots) then
+			return false
+		end
+		for _, offer in start.Offers do
+			if offer.Item.Id == flour.Item.Id and balance >= offer.Price then
+				return false
+			end
+		end
+		for _, batch in batches do
+			if batch.Prepared or batch.Remaining > 0 then
+				return false
+			end
+		end
+		return true
+	end
+	local function useEmergencyFlour(): boolean
+		if not needsEmergencyFlour() then
+			return false
+		end
+		stock[flour.Item.Id] = flour.Grams
+		return true
+	end
 	local function view()
 		local appliance: Slot? = slots.Appliance
 		local hand: Slot? = slots.Hand
@@ -190,15 +244,24 @@ local function new(config: Catalog.Configuration, stored: boolean?)
 
 	return {
 		View = view,
-		Available = available,
+		NeedsEmergencyFlour = needsEmergencyFlour,
+		UseEmergencyFlour = useEmergencyFlour,
+		Remaining = function(batchId: string): number
+			local batch = batches[batchId]
+			return if batch then batch.Remaining else 0
+		end,
 		Plan = plan,
-		Reserve = reserve,
-		Release = release,
+		Recipes = menu,
+		Gather = gather,
+		ReturnIngredients = returnIngredients,
 		Prepare = prepare,
 		Begin = begin,
 		AdvanceTo = advanceTo,
 		Sell = sell,
-		Buy = buy,
+		Checkout = checkout,
+		Buy = function(receipt: string, offerId: string): (boolean, string)
+			return checkout(receipt, { [offerId] = 1 })
+		end,
 	}
 end
 

@@ -65,7 +65,7 @@ Document the runner's individual-case selector and suite invocation when verifie
 | SIM-07 | H, I | Decorate one of twelve units. Show one changed and eleven plain. Repeat charges materials for eleven, preserves unit count and visual match. Reject unsupported elements, excessive payload, insufficient stock and duplicate requests without extra consumption. |
 | SIM-08 | H | Preserve supplier, quality and costs for two lots of strawberries. Consume compatible portions across lots. Reject incompatible quality. Confirm transfer and splitting preserve location, origin and costs. |
 | SIM-09 | H, I | Reserve two display items for an order. Prevent a walk-in from taking them. Fulfill from partial stock plus fresh work. Preserve agreed price. Release on expiry. Failed checkout changes no stock or money. |
-| ECO-01 | H, I | For every supported start and effective edition set zero money, no paid ingredients and no finished goods. Store rearrangeable equipment. From normal commands obtain free inputs, reach working capacity, prepare, finish, find a buyer and collect positive net income. Repeat until an ordinary purchase is possible. Try inaccessible display capacity separately. Mutate away essential capability or buyer and verify validation fails. No grants, special debug buyer or Robux in the recovery run. |
+| ECO-01 | H, I | Start depleted with installed equipment. Use rainy-day flour, bake, sell and restock. Reject a second claim and hide the reserve while stock, work, goods or purchasing power remain. |
 
 ### Independent production checks
 
@@ -106,15 +106,10 @@ At 0.0.3, exercise ECO-02 through ECO-05 together for the oven and fryer with th
 
 | ID | Environment | Procedure and oracle |
 | --- | --- | --- |
-| CLK-01 | H, I | Clock advances while closed. Manual default sends one opening reminder. Sign changes actual status. Automatic opening respects early closure. Normal closing stops arrivals, resolves current service and leaves preparation possible. Expire the daily override at the defined boundary. |
-| CLK-02 | H | Compare normal elapsed advancement with a jump over equivalent supported unattended events. At the deadline, valid fulfillment wins over expiry. Product completion alone does not deliver. Cancelled events do nothing. Process due events created during the jump exactly once, including at target. |
-| CLK-03 | H, I | Block unsafe activity, checkout and invalid targets. Cancel preview with no mutation. Change an order after preview and require fresh consent when consequences change. Stop a non-progressing event loop safely. Duplicate confirmation cannot skip a second day. |
-| CLK-04 | H, P | Interrupt before and after the overnight commit. Restore a complete saved boundary, never mixed state. Preserve due work and no offline growth. Bakery time cannot switch edition. |
 | SAV-01 | H, P | Save 18 seconds into a 45-second bake at fixed test rate. Restore 27 seconds of processing, one bound slot and no new ingredient charge. Finish once. Restore private components, accepted orders, selected appearances and interactive checkpoints. |
 | SAV-02 | H, P | Inject read failure, stale lock, delayed write, out-of-order completion and disconnect. No replacement default, older overwrite or half sale. Rejoin rapidly and confirm one safe writer. Distinguish unsaved play from successful snapshots. |
 | SAV-03 | H | Migrate historical fixtures sequentially. Preserve 2027 acquisitions in 2028 and Valentine's ownership under Easter. Verify off-season supply purchase and production. No repeat starting grants. Removed location goes to safe storage after binding resolution. Unsupported work enters explicit recovery. |
 | SAV-04 | H, P | Present newer unsupported profile and plan versions to an older reader. Block unsafe writes. Rehearse restoration with matching place, Git and asset revisions. Require forward repair if reader incompatible. Test compatible recipe revision changes without replay. |
-| CLK-05 | H, I, E, D | For manual and scheduled closing, wait for outstanding service. Offer available choices once per closure. Continue working with active production and accepted orders intact. Repeated updates cause no new interruption. Revisit the choice voluntarily. Cancel the preview without a jump and advance only after confirmation. Check small-screen and focus access. |
 
 ## Commerce
 
@@ -134,20 +129,19 @@ At 0.0.3, exercise ECO-02 through ECO-05 together for the oven and fryer with th
 | --- | --- | --- |
 | WLD-01 | I | Validate asset IDs, revisions, pivots, dimensions, anchors, animations, navigation clearance and usable camera. Missing required slots identify exact contract failures. Optional cosmetic omissions degrade safely. Detect duplicate preview/installed models and embedded gameplay scripts. Replace an idle starting oven with a different compatible model and run the unchanged recipe. An incompatible replacement must give a specific reason. |
 | WLD-02 | H, I | Transfer one compatible table from bakery through storage to home using test locations. Preserve its ID. Reject a commercial fryer there. Reject moves of bound equipment. Compare two logical route durations. No double travel charge or lost tray on blockage. |
-| NPC-01 | H, I | Reuse one character as morning vendor and afternoon customer in fixtures. Preserve identity and reject concurrent incompatible activities. No full merchant simulation needed. |
-| UX-01 | I, E, D | Complete one-trip gathering and optional direct selection. Compare equivalent material changes. Verify preparation, decoration, stocking, sign, Market, camera exit, order and morning confirmation at small sizes. No obscured targets or hover-only or keyboard-only path. |
+| NPC-01 | H, I | Reuse one character as vendor and customer at different times in fixtures. Preserve identity and reject concurrent incompatible activities. No full merchant simulation needed. |
+| UX-01 | I, E, D | Prepare another batch while baking, switch recipe and collect the original without reselecting. Park trays, reload, inspect inventory and mixed stock. Fill all three cases, verify sales remove goods only from their source case and retry stocking after sales. Verify the sign cannot close during service. Serve at the register and then close. Check touch and keyboard access. |
 | UX-02 | I, E, D | Switch active input midway through decorating. Update prompts and focus, retain interaction and completed units, discard only transient gesture. Verify keyboard, touch, pointer and controller navigation, including menus and cancellation. |
 | UX-03 | H, I, D | A first shortage explains the Market. Repeated competence reduces prompts. Independent resolution clears the hint. Delegated fixture suppresses routine guidance and escalates blocked work. Requested help remains available. |
 | UX-04 | I, P, D | Confirm rejection of unauthorized commands, visibility of correct inventory and absence of production debug grants. Repeat customer cycles, reconnect and inspect frame pacing, memory, accumulating models, abandoned tasks, allocations and camera recovery. Record device and observed limits. |
 | UX-05 | H, I, E, D | Test selected visible future offers and hidden exceptions. Check price, benefit, ownership, use, eligibility and shortfall below, at and above price. An affordable but locked offer explains the requirement. Earnings and spending refresh the view. Reject stale or forged purchases on the server. |
 | UX-06 | I, E, D | Start with limited stock. On desktop and a small phone, identify a next recipe and a longer-term goal. Decline the suggestion, save or spend freely and continue baking. Verify no compulsory financial report or upgrade. Check whether a player can explain the tradeoff without coaching. |
-| UX-07 | I, E, D | With a reachable destination, verify closing explicitly offers neighborhood exploration. Visit the exterior after hours with existing obligations preserved. Omit an unavailable destination. Do not impose a daytime exit lock. No staffing or evening event simulator required. |
 
 ### Round 4 traceability
 
 | Scenario | Primary cases |
 | --- | --- |
-| A · first morning | SIM-01, CLK-01, UX-01 |
+| A · first service | SIM-01, NPC-01, UX-01 |
 | B · partial intermediate | SIM-03, SIM-04 |
 | C · competing plans | SIM-02, SIM-05 |
 | D · authorized override | SIM-05, SIM-06 |
@@ -155,7 +149,6 @@ At 0.0.3, exercise ECO-02 through ECO-05 together for the oven and fryer with th
 | F · decorate and repeat | SIM-07, UX-02 |
 | G · display sale | SIM-01, SIM-09 |
 | H · economic recovery | ECO-01 |
-| I · overnight consequences | CLK-01 through CLK-05, UX-07 |
 | J · changing NPC role | NPC-01 |
 | K · qualify and purchase | COM-01, COM-02, conditional COM-04 |
 | L · transaction interruption | COM-03, deferred COM-05 |
@@ -194,9 +187,9 @@ Requires 0.0.2. Run the real domain with temporary inventory, recipe resolution,
 
 ### 0.1.0 — First Playable Bakery
 
-Requires 0.0.3 and a minimal physical contract. Bind the introductory route, gathering, station, display, clock, sign, customer, sale, income and replenishment. Exclude broad content, employee logic and paid commerce.
+Requires 0.0.3 and a minimal physical contract. Bind the introductory route, gathering, station, display, sign, customer, sale, income and replenishment. Exclude broad content, employee logic and paid commerce.
 
-- **Automated** — Rerun the headless loop and basic WLD-01, CLK-01 and command validation as applicable.
+- **Automated** — Rerun the headless loop and basic WLD-01, manual service and command validation as applicable.
 - **Manual demonstration** — UX-01 and the first available Market and voluntary spending paths of UX-05 and UX-06 on desktop and small phone. Prepare, cook, display, open, observe payment, replenish and repeat. Begin uncoached player observation now.
 
 ### 0.2.0 — Cooking Experience and Composable Production
@@ -206,19 +199,19 @@ Requires 0.1.0. Prove enjoyable preparation, decoration, independent branches, m
 - **Automated** — CAT-05, SIM-03 through SIM-08 and supported interaction validation.
 - **Manual demonstration** — Complete two products sharing frosting. Interrupt and resume safely. Verify UX-01 and UX-02, accurate individual results and the repeat cost.
 
-### 0.3.0 — Persistence and Daily Business
+### 0.3.0 — Persistence and Business
 
-Requires 0.2.0. Introduce isolated profile integration, checkpoints, accepted commitments, opening rules, safe morning advancement and simple daily reporting. Exclude routine offline simulation, payroll and spoilage.
+Requires 0.2.0. Introduce isolated profile integration, checkpoints, accepted commitments and simple reporting. Exclude routine offline simulation, payroll and spoilage.
 
-- **Automated** — CLK-01 through CLK-05, SAV-01 through SAV-04 and SIM-09 fixtures. Compare restored snapshots and indexes.
-- **Manual demonstration** — Authorized isolated reconnect during baking and partial decoration. Close early and by schedule. Continue work without repeated interruption, revisit options, preview obligations, cancel once, then advance safely. Verify actual saved progress.
+- **Automated** — SAV-01 through SAV-04 and SIM-09 fixtures. Compare restored snapshots and indexes.
+- **Manual demonstration** — Authorized isolated reconnect during baking and partial decoration. Verify actual saved progress.
 
 ### 0.4.0 — Progression and Community
 
 Requires 0.3.0. Integrate custom requests, earned recognition, improvements, returning characters, home exterior, guidance and basic analytics. Exclude full housing, neighborhood simulation and employee management.
 
 - **Automated** — COM-01, NPC-01, WLD-02, UX-03, UX-05 catalog queries, SIM-09 and seasonal profile regressions. Use fixtures for deferred behavior.
-- **Manual demonstration** — Complete a custom request, obtain and place a decoration, return to it, recognize a repeat visitor and find the identified home. Complete UX-05 through UX-07 including the after-hours choice. Verify early-edition communication and analytics flow.
+- **Manual demonstration** — Complete a custom request, obtain and place a decoration, return to it, recognize a repeat visitor and find the identified home. Complete UX-05 and UX-06. Verify early-edition communication and analytics flow.
 
 ### 0.5.0 — Commercial Integration
 

@@ -1,0 +1,369 @@
+--!strict
+local storage = game:GetService("ServerStorage")
+local function bind(machine: string)
+	local shop = workspace:FindFirstChild("SprinkleBakery")
+	assert(shop, "Missing SprinkleBakery")
+	local installed = shop:FindFirstChild("InstalledEquipment")
+	local asset = if machine == "Oven" then "BakeOven" else machine
+	assert(installed, "Missing InstalledEquipment")
+	local appliance = installed:FindFirstChild(asset)
+	assert(appliance and appliance:IsA("Model"), "Missing installed " .. machine)
+	for _, model in installed:GetChildren() do
+		assert(model == appliance or model.Name ~= asset, "Duplicate installed " .. asset)
+	end
+	for _, child in appliance:GetDescendants() do
+		assert(not child:IsA("LuaSourceContainer"), "Unexpected script in " .. asset)
+	end
+	-- Promote the existing preview in Play only. Never spawn a second oven.
+	appliance:SetAttribute("EditorPreview", nil)
+	local center, size = appliance:GetBoundingBox()
+	assert(size.X > 1 and size.Z > 1, "Invalid " .. machine .. " dimensions")
+	local register = shop:FindFirstChild("Register", true)
+	assert(register and register:IsA("Attachment"), "Missing register service point")
+	local templates = storage:FindFirstChild("CustomerTemplates")
+	local template = templates and templates:FindFirstChild("BakeryCustomer")
+	assert(template and template:IsA("Model") and template:FindFirstChildOfClass("Humanoid"), "Missing customer rig")
+	local folder = Instance.new("Folder")
+	folder.Name = "BakeryLive"
+	folder.Parent = workspace
+	local points: { [string]: Vector3 } = {
+		Pantry = Vector3.new(-20, 3, -9),
+		Prep = Vector3.new(-5, 3, -9),
+		["Bench 1"] = Vector3.new(12, 3, -9),
+		["Bench 2"] = Vector3.new(16, 3, -9),
+		["Bench 3"] = Vector3.new(20, 3, -9),
+		[machine] = Vector3.new(center.X, 3, center.Z + size.Z / 2 + 2),
+		Register = register.WorldPosition,
+	}
+	local cases = assert(shop:FindFirstChild("Stations")):FindFirstChild("DisplayCases")
+	assert(cases, "Missing DisplayCases")
+	local caseNames: { string } = {}
+	local surfaces: { [string]: Attachment } = {}
+	local interactions: { [string]: Attachment } = {}
+	for _, model in cases:GetChildren() do
+		if not model:IsA("Model") then
+			continue
+		end
+		local base = model:FindFirstChild("DisplayBase")
+		assert(base and base:IsA("BasePart"), model.Name .. " needs a DisplayBase")
+		local anchor = base:FindFirstChild("Interaction")
+		local surface = base:FindFirstChild("Merchandise")
+		assert(
+			anchor and anchor:IsA("Attachment") and surface and surface:IsA("Attachment"),
+			"Missing display attachments on " .. model.Name
+		)
+		assert(not points[model.Name], "Duplicate station " .. model.Name)
+		table.insert(caseNames, model.Name)
+		interactions[model.Name] = anchor
+		surfaces[model.Name] = surface
+		points[model.Name] = anchor.WorldPosition
+	end
+	table.sort(caseNames)
+	assert(#caseNames > 0, "No display cases")
+	local signs: { TextLabel } = {}
+	for _, v in shop:GetDescendants() do
+		if
+			v:IsA("BasePart")
+			and v.Position.X > 10
+			and v.Position.X < 22
+			and v.Position.Z < -11.8
+			and v.Position.Z > -15.6
+			and v.Position.Y > 3.35
+			and v.Position.Y < 5
+		then
+			v.Transparency = 1
+		end
+		if v:IsA("TextLabel") then
+			if v.Text == "OPEN" then
+				table.insert(signs, v)
+			end
+		end
+	end
+	local function part(name: string, pos: Vector3, size3: Vector3, color: Color3): Part
+		local p = Instance.new("Part")
+		p.Name = name
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		p.Size = size3
+		p.Position = pos
+		p.Color = color
+		p.Material = Enum.Material.SmoothPlastic
+		p.Parent = folder
+		return p
+	end
+	for name, pos in points do
+		local marker = part(name, pos, Vector3.one, Color3.new())
+		local anchor = interactions[name]
+		if anchor then
+			marker.CFrame = anchor.WorldCFrame
+			marker:SetAttribute("DisplayCase", true)
+		end
+		marker.Transparency = 1
+	end
+
+	for i = 1, 3 do
+		part("Tray mat", Vector3.new(8 + i * 4, 3.4, -13.2), Vector3.new(3.75, 0.05, 2.1), Color3.fromRGB(71, 136, 125))
+	end
+	local light = Instance.new("PointLight")
+	light.Range = 7
+	light.Parent = folder:FindFirstChild(machine)
+	local glass = appliance:FindFirstChild("DoorGlass", true)
+	if glass and glass:IsA("BasePart") then
+		glass.Transparency = 0.76
+	end
+	local food = Instance.new("Folder")
+	food.Name = "Trays"
+	food.Parent = folder
+	local cream = Color3.fromRGB(255, 224, 163)
+	local function roundPart(p: Part)
+		-- A sphere mesh follows all three dimensions, including flattened rolls and glaze.
+		local mesh = Instance.new("SpecialMesh")
+		mesh.MeshType = Enum.MeshType.Sphere
+		mesh.Parent = p
+	end
+	local function tray(info: string, at: CFrame, root: BasePart?)
+		if info == "" then
+			return
+		end
+		local function piece(name: string, offset: Vector3, size3: Vector3, color: Color3, round: boolean?)
+			local p = part(name, Vector3.zero, size3, color)
+			p.CFrame = at * CFrame.new(offset)
+			if round then
+				roundPart(p)
+			end
+			p.Parent = food
+			if root then
+				p.Massless = true
+				p.Anchored = false
+				local weld = Instance.new("WeldConstraint")
+				weld.Part0 = root
+				weld.Part1 = p
+				weld.Parent = p
+			end
+		end
+		if info:find("Ingredients") or info:find("Dough") then
+			piece("Mixing bowl", Vector3.zero, Vector3.new(2.1, 1.14, 2.1), Color3.fromRGB(50, 152, 141), true)
+			piece("Flour", Vector3.new(0, 0.38, 0), Vector3.new(2.12, 0.22, 2.12), Color3.fromRGB(255, 249, 232), true)
+			piece(
+				"Dough",
+				Vector3.new(0, 0.55, 0),
+				Vector3.new(1.85, 0.67, 1.85),
+				if info:find("Dough") then cream else Color3.new(1, 1, 1),
+				true
+			)
+			if info:find("Sweet") then
+				piece(
+					"Sugar",
+					Vector3.new(0.36, 0.72, 0),
+					Vector3.new(0.72, 0.42, 0.72),
+					Color3.fromRGB(255, 244, 224),
+					true
+				)
+			end
+			return
+		end
+		piece("Sheet", Vector3.zero, Vector3.new(3.5, 0.15, 1.65), Color3.fromRGB(64, 71, 82))
+		piece("Parchment", Vector3.new(0, 0.09, 0), Vector3.new(3.3, 0.04, 1.5), Color3.fromRGB(242, 224, 195))
+		for i = -1, 1 do
+			local pos = Vector3.new(i * 1.06, 0.39, 0)
+			local baked = info:find("Ready")
+			piece(
+				"Roll",
+				pos,
+				Vector3.new(0.99, 0.72, 1.05),
+				if baked
+					then Color3.fromRGB(197, 103, 32)
+					elseif info:find("Cooking") then Color3.fromRGB(247, 169, 68)
+					else cream,
+				true
+			)
+			piece(
+				"Crown",
+				pos + Vector3.new(0, 0.22, 0),
+				Vector3.new(0.76, 0.36, 0.82),
+				if info:find("Sweet")
+					then Color3.fromRGB(255, 166, 170)
+					elseif baked then Color3.fromRGB(246, 157, 58)
+					else cream,
+				true
+			)
+		end
+	end
+	for _, surface in surfaces do
+		local liner = part("Case liner", Vector3.zero, Vector3.new(5.1, 0.03, 2.32), Color3.fromRGB(239, 208, 154))
+		liner.CFrame = surface.WorldCFrame * CFrame.new(0, 0.015, 0)
+		liner.Parent = surface:FindFirstAncestorOfClass("Model")
+	end
+	local grips: { Instance } = {}
+	local previous = ""
+	local carrier: BasePart? = nil
+	local function update(
+		state: {
+			Status: string,
+			Held: string,
+			Board: string,
+			Oven: string,
+			Rack: { string },
+			Cases: { { Name: string, Goods: { string }, Summary: string } },
+		},
+		owner: Player?
+	)
+		for _, label in signs do
+			label.Text = string.upper(state.Status)
+		end
+		local char = owner and owner.Character
+		local root = char and char:FindFirstChild("HumanoidRootPart")
+		local torso = if root and root:IsA("BasePart") then root else nil
+		local key = table.concat({ state.Held, state.Board, state.Oven, table.concat(state.Rack, ",") }, "/")
+		for _, case in state.Cases do
+			key ..= "/" .. table.concat(case.Goods, ",")
+		end
+		if previous == key and carrier == torso then
+			return
+		end
+		previous, carrier = key, torso
+		food:ClearAllChildren()
+		light.Enabled = state.Oven ~= ""
+		light.Color = if state.Oven:find("Ready") then Color3.fromRGB(111, 255, 185) else Color3.fromRGB(255, 156, 48)
+		light.Brightness = 2
+		for _, case in state.Cases do
+			local surface = surfaces[case.Name]
+			local model = assert(surface:FindFirstAncestorOfClass("Model"))
+			for _, label in model:GetDescendants() do
+				if label:IsA("TextLabel") then
+					label.Text = if #case.Goods == 0 then "" else case.Summary
+				end
+			end
+			local products = model:FindFirstChild("Products") or Instance.new("Folder")
+			products.Name = "Products"
+			products.Parent = model
+			products:ClearAllChildren()
+			for i, name in case.Goods do
+				local at = surface.WorldCFrame
+					* CFrame.new((i - 1) % 4 * 1.1 - 1.65, 0.31, math.floor((i - 1) / 4) * 0.62 - 0.62)
+				local product = Instance.new("Model")
+				product.Name = name
+				product.Parent = products
+				local bun = part("Base", at.Position, Vector3.new(0.92, 0.56, 0.6), Color3.fromRGB(203, 114, 44))
+				bun.CFrame = at
+				roundPart(bun)
+				bun.Parent = product
+				local crown = part(
+					"Top",
+					at.Position,
+					Vector3.new(0.78, 0.33, 0.55),
+					if name:find("Sweet") then Color3.fromRGB(255, 169, 180) else Color3.fromRGB(246, 164, 72)
+				)
+				crown.CFrame = at * CFrame.new(0, 0.16, 0)
+				roundPart(crown)
+				crown.Parent = product
+			end
+		end
+		tray(state.Oven, CFrame.new(center.X, 1.86, -12.25))
+		tray(state.Board, CFrame.new(-4.1, if state.Board:find("Dough") then 4.08 else 3.6, -13.25))
+		for _, grip in grips do
+			grip:Destroy()
+		end
+		table.clear(grips)
+		if torso and char and state.Held ~= "" then
+			tray(state.Held, torso.CFrame * CFrame.new(0, 0.12, -1.65), torso)
+			local width = if state.Held:find("Ingredients") then 0.94 else 1.2
+			for _, side in { "Left", "Right" } do
+				local arm = char:FindFirstChild(side .. "UpperArm")
+				local hand = char:FindFirstChild(side .. "Hand")
+				local human = char:FindFirstChildOfClass("Humanoid")
+				if arm and hand and human then
+					local grip = Instance.new("Attachment")
+					grip.Position = Vector3.new(if side == "Left" then -width else width, -0.08, -1.54)
+					grip.Parent = torso
+					local ik = Instance.new("IKControl")
+					ik.Type = Enum.IKControlType.Position
+					ik.ChainRoot = arm
+					ik.EndEffector = hand
+					ik.Target = grip
+					ik.Parent = human
+					table.insert(grips, ik)
+					table.insert(grips, grip)
+				end
+			end
+		end
+		for i, info in state.Rack do
+			tray(info, CFrame.new(12 + (i - 1) * 4, 3.55, -13.2))
+		end
+	end
+	local function visit(atCounter: (boolean, (string) -> ()) -> ())
+		local rig = template:Clone()
+		local human = rig:FindFirstChildOfClass("Humanoid")
+		local root = rig:FindFirstChild("HumanoidRootPart")
+		assert(human and root and root:IsA("BasePart"), "Invalid customer")
+		human.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+		human.WalkSpeed = 8
+		local street = Vector3.new(11, 3, 26)
+		local door = Vector3.new(11, 3, 9)
+		rig:PivotTo(CFrame.new(street))
+		rig.Parent = folder
+		root:SetNetworkOwner(nil)
+		local walk = rig:FindFirstChild("WalkAnim", true)
+		local animator = human:FindFirstChildOfClass("Animator")
+		local track = if animator and walk and walk:IsA("Animation") then animator:LoadAnimation(walk) else nil
+		if track then
+			track.Looped = true
+			track:Play()
+		end
+		local function go(point: Vector3): boolean
+			human:MoveTo(point)
+			return human.MoveToFinished:Wait() and (root.Position - point).Magnitude < 4
+		end
+		local reached = go(door) and go(Vector3.new(2, 3, 5))
+		if track then
+			track:Stop()
+		end
+		local bubble = Instance.new("BillboardGui")
+		bubble.Name = "Order"
+		bubble.Size = UDim2.fromOffset(214, 64)
+		bubble.StudsOffsetWorldSpace = Vector3.new(0, 2.25, 0)
+		bubble.AlwaysOnTop = true
+		atCounter(reached, function(request: string)
+			local paper = Color3.fromRGB(255, 247, 225)
+			local tail = Instance.new("Frame")
+			tail.Size = UDim2.fromOffset(14, 14)
+			tail.Position = UDim2.new(0.5, -7, 1, -17)
+			tail.Rotation = 45
+			tail.BorderSizePixel = 0
+			tail.BackgroundColor3 = paper
+			tail.Parent = bubble
+			local text = Instance.new("TextLabel")
+			text.Size = UDim2.new(1, 0, 1, -10)
+			text.BackgroundColor3 = paper
+			text.TextColor3 = Color3.fromRGB(76, 42, 33)
+			text.Font = Enum.Font.GothamMedium
+			text.TextSize = 16
+			text.TextWrapped = true
+			text.Text = request
+			local corner = Instance.new("UICorner")
+			corner.Parent = text
+			text.Parent = bubble
+			bubble.Parent = rig:FindFirstChild("Head")
+			task.wait(0.65)
+		end)
+		bubble:Destroy()
+		task.wait(0.8)
+		if track then
+			track:Play()
+		end
+		go(door)
+		go(street)
+		rig:Destroy()
+	end
+	return {
+		CaseNames = caseNames,
+		Interactions = interactions,
+		Points = points,
+		Update = update,
+		Visit = visit,
+		Folder = folder,
+	}
+end
+return { Bind = bind }

@@ -18,10 +18,10 @@ The intended appeal is the combination of making something visibly personal, see
 
 | Moment | Intended experience | Evidence to seek |
 | --- | --- | --- |
-| First minute | Arrive in a welcoming bakery with basic equipment and limited supplies early in the morning. Make a meaningful choice and start preparing something. | Can a new player begin without a lecture or compulsory shopping trip? |
+| First minute | Arrive in a welcoming bakery with basic equipment and limited supplies. Make a meaningful choice and start preparing something. | Can a new player begin without a lecture or compulsory shopping trip? |
 | First five minutes | See a product transform, finish it, stock the display, open and observe a purchase. | Does the player connect the sale to their own work? |
 | First fifteen minutes | Choose between another batch, a request, supplies and a visible improvement. | What does the player voluntarily do after the first payment? |
-| First business day | Balance preparation against opening, serve customers, close and understand the day's earnings and spending. | Can the player reach tomorrow without waiting through the night? |
+| First service | Open when ready, sell, replenish and close freely. | Can the player work on a second batch while serving? |
 | Return | Recognize the bakery, recover unfinished work and choose the next goal. | Does the player understand what resumed and want to continue? |
 
 These are pacing hypotheses for playtests. Do not gate player actions on elapsed tutorial time.
@@ -38,22 +38,15 @@ These are pacing hypotheses for playtests. Do not gate player actions on elapsed
 
 **Assistance** separates instruction detail, information visibility, interaction complexity, error tolerance, simulation rules, automation rights and delegated work. “Collect one portion” and “Weigh 30 g” can refer to the same requirement. Accessible controls remain useful without hiring help. Future delegation frees the player to perform other work. Avoid tying automatic economic advantages to presentation settings.
 
-## Business day
+## Running the bakery
 
-The 24-hour simulated clock progresses during active play, including preparation and closed hours. Configure speed, first morning and early schedules to give beginners generous, finite preparation time. Time away does not routinely advance production, wages or obligations.
+Play continues until the player leaves. The HUD sign and register require free hands. While a customer is entering or waiting, closing is unavailable. The player serves the customer at the register to complete the sale. Nearby display cases show their contents automatically. Production, shopping, exploration and other activities remain available.
 
-- **Defaults** are manual opening, automatic closing and editable business hours. Remind the player when opening approaches. Automatic opening is configurable.
-- The physical OPEN/CLOSED sign changes the actual business state. Let players open late, open early or close early. Respect a daily override instead of immediately reversing it. Closing stops arrivals and resolves current service. The kitchen and management remain available.
-- Offer advance to the following morning independently of the home. Preview relevant processing, order and schedule consequences. Resolve unsafe activities before proceeding and confirm the advance. Safe unattended processing can finish. Further hands-on work stays pending. Burning and spoilage start disabled.
-- A later bed interaction may invoke the same action. Arbitrary destination selection, meal-period demand and detailed work shifts are deferred. [Clock rules](ARCHITECTURE.md#clock-and-business) define the precise boundaries.
+Offer actions only when possible. Dim unaffordable Market packs. Start without a recipe and introduce Recipes once. Show gathering at the pantry only after the player selects a recipe. Stock a whole tray in the chosen display case only if it fits. Each of the three cases holds 12 products. Announce finished baking independently of collection, which needs free hands and somewhere to put the tray.
 
-### Choosing what comes next
+Recipe selection applies to the next gathering trip. Interact directly with the contents of each station. Allow preparation during baking, unattended trays on free surfaces, and collection after interruptions. Show stock, commitments, all work and actual display quantities. Keep guidance optional.
 
-After manual or scheduled closing and resolution of current customer service, offer a choice to keep working, explore the neighborhood where a real destination is available, or advance to morning through the usual preview and confirmation. Explain what is available outside. A short summary may show revenue and spending. Show only meaningful actions. Let players return to the choices without repeatedly interrupting someone who continued working. Closing alone never advances time or abandons work.
-
-Early owners spend much of the day personally serving customers. Make evening exploration worthwhile as the community grows through inviting lighting, warm storefronts, encounters and discoveries at different hours. Do not lock the player inside during business hours. Make the consequences of leaving understandable given active work and available coverage. Extensive evening activities are deferred.
-
-**Long-term reward of delegation.** Beyond higher output and revenue, employees should give players greater control of their time. Partial coverage could permit short daytime outings. A well-staffed shop could leave room for creative projects, relationships and personal interests under lighter supervision. Staff management, payroll and autonomous operation remain deferred.
+**Long-term reward of delegation.** Beyond higher output and revenue, employees should give players greater control of their time. Partial coverage could permit short outings. A well-staffed shop could leave room for creative projects, relationships and personal interests under lighter supervision. Staff management, payroll and autonomous operation remain deferred.
 
 ## Economy and progression
 
@@ -61,7 +54,7 @@ Begin with one currency balance, separate spending categories and configured sel
 
 Give players competing worthwhile uses for profits, including recipe variety, production or display capacity, furnishings and personal expression. Avoid a compulsory single upgrade sequence. Show earnings and purchases clearly. Cash movement and profit are different measures. Future pricing, margin reports and employee budgets can add depth.
 
-**Guaranteed recovery is required in every supported configuration.** With zero balance, no paid stock or finished goods and movable appliances stored, the player must still be able to access free inputs, complete an attainable preparation, reach a buyer or equivalent return, earn positive net income and resume ordinary progression. This must survive rearrangement, season changes and limited display space. A simple no-bake house specialty is a candidate. Select the actual route during the first simulation milestone that proves recovery. No loans, Robux or developer rescue commands.
+**Emergency supplies.** Offer the rainy-day flour in the pantry only when no stock, affordable replenishment, unfinished work or saleable goods can keep the bakery going. Keep it invisible otherwise. The Market sells ordinary supplies.
 
 ### First profitable cycle
 
@@ -115,7 +108,7 @@ Achievement-gated premium purchasing is **exploratory** and may be abandoned. On
 | 3–4 production stations, 2 polished activities, 1 display case | Favor a complete, enjoyable route from pantry to display. |
 | 2–3 recognizable characters, limited custom orders | Give characters distinctive preferences and reasons to return. |
 
-Required outcomes include meaningful early progression, guided onboarding, economic recovery, persistent production and progression, business hours and morning advancement, an attractive bakery and surroundings, accessible home exterior, working cosmetics and supported-device acceptance. Cut optional recipes, extra upgrades, decoration variants and character breadth before weakening these outcomes.
+Required outcomes include meaningful early progression, guided onboarding, economic recovery, persistent production and progression, manual storefront operation, an attractive bakery and surroundings, accessible home exterior, working cosmetics and supported-device acceptance. Cut optional recipes, extra upgrades, decoration variants and character breadth before weakening these outcomes.
 
 **Deferred** work includes extensive exploration, shopping expeditions, full home furnishing, employees and payroll, advanced financial and realism settings, larger seasonal catalogs and expanded community life. Future instructions could keep twelve cupcakes on display or replenish stock within a spending limit. **Exploratory** opportunities include animal companions and helpers, gardening, optional stories and detailed relationships. Preserve useful boundaries without building these systems now.
 
@@ -131,7 +124,7 @@ The [milestone gates](TEST_PLAN.md#milestone-gates) own dependencies, exclusions
 | 0.0.3 — Inventory and Headless Production | Prove partial sales, replenishment, expansion, surplus and separate recovery without a world. |
 | 0.1.0 — First Playable Bakery | Complete and repeat a physical bake-to-sale loop. Begin player observations here. |
 | 0.2.0 — Cooking Experience and Composable Production | Make and personalize products with reusable components and competing jobs. |
-| 0.3.0 — Persistence and Daily Business | Leave, return and choose what to do after closing, including reaching tomorrow safely. |
+| 0.3.0 — Persistence and Business | Leave and return with progress intact. |
 | 0.4.0 — Progression and Community | Earn recognition, improve the bakery and meet returning neighbors. |
 | 0.5.0 — Commercial Integration | Buy, verify and restore an advertised cosmetic. |
 | 0.9.0 — Commercial Readiness Candidate | Decide whether player and commercial evidence support release. |
