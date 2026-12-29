@@ -198,7 +198,7 @@ Player priority, accepted deadlines, assignment policy, waiting age and stable t
 
 **Orders and finance.** An offer can be declined or accepted. Persist the accepted lines, variants, quantities, quality constraints, agreed price and deadline. Derive partial and ready status from allocations. Fulfillment, expiry and cancellation are exclusive terminal outcomes. Release outstanding claims when appropriate. Walk-in sales can skip a long-lived order. Revalidate inventory, price agreement and buyer. Commit removal, order transition, sale ID, cost, currency and transaction once. Record integer amounts in one balance with bakery, personal or general context and transaction category. Pricing and supplier offers are independent of recipes. Track unmet demand separately from sales when useful.
 
-**Recovery.** Every effective configuration must produce a demonstrable route from zero money and depleted paid inventory through free supplies, accessible capability, completion, reachable sale and positive net earnings sufficient through repetition to resume normal trade. Protect the route against storage, rearrangement, obstructed capacity, seasonal availability and progression locks. Fail effective configuration validation on a missing route. Simulate the full path as well as checking references. Product choice remains open.
+**Recovery.** From zero money and depleted paid inventory, free supplies and an accessible preparation must earn enough through ordinary sales to resume trade. Protect this route against storage, rearrangement, obstructed capacity, seasonal availability and progression locks. The headless sample uses free dates, hand preparation and direct sale of date bites. Prove it through normal operations.
 
 ## Clock and business
 

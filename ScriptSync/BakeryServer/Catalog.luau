@@ -1,7 +1,8 @@
 --!strict
 
 export type Item = { Id: string, Name: string, Unit: "Gram" | "Count" }
-export type Capability = "capability.bake" | "capability.fry"
+export type Offer = { Id: string, Item: Item, Grams: number, Price: number }
+export type Capability = "capability.bake" | "capability.fry" | "capability.hand"
 export type Equipment = { Id: string, Capability: Capability, Minimum: number, Maximum: number, CapacityGrams: number }
 export type Recipe = {
 	Id: string,
@@ -11,11 +12,14 @@ export type Recipe = {
 	Product: Item,
 	Yield: number,
 	SalePrice: number,
+	Seconds: number,
 }
 export type Start = {
 	Equipment: Equipment,
 	Opening: Recipe,
 	Growth: Recipe,
+	Recovery: Recipe,
+	Offers: { Offer },
 	Stock: { [string]: number },
 	Balance: number,
 	MinimumSurplus: number,

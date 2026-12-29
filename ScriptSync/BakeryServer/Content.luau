@@ -2,12 +2,26 @@
 
 local Catalog = require("./Catalog")
 
-local items: { Flour: Catalog.Item, Sugar: Catalog.Item, Bun: Catalog.Item, Ring: Catalog.Item } = {
-	Flour = { Id = "item.flour", Name = "Flour", Unit = "Gram" },
-	Sugar = { Id = "item.sugar", Name = "Sugar", Unit = "Gram" },
-	Bun = { Id = "item.bun", Name = "Bun", Unit = "Count" },
-	Ring = { Id = "item.ring", Name = "Ring", Unit = "Count" },
-}
+local items: {
+	Flour: Catalog.Item,
+	Sugar: Catalog.Item,
+	Bun: Catalog.Item,
+	Ring: Catalog.Item,
+	SweetBun: Catalog.Item,
+	SweetRing: Catalog.Item,
+	Dates: Catalog.Item,
+	Bite: Catalog.Item,
+} =
+	{
+		Dates = { Id = "item.dates", Name = "Dates", Unit = "Gram" },
+		Bite = { Id = "item.date_bite", Name = "Date bite", Unit = "Count" },
+		Flour = { Id = "item.flour", Name = "Flour", Unit = "Gram" },
+		Sugar = { Id = "item.sugar", Name = "Sugar", Unit = "Gram" },
+		Bun = { Id = "item.bun", Name = "Bun", Unit = "Count" },
+		Ring = { Id = "item.ring", Name = "Ring", Unit = "Count" },
+		SweetBun = { Id = "item.sweet_bun", Name = "Sweet bun", Unit = "Count" },
+		SweetRing = { Id = "item.sweet_ring", Name = "Sweet ring", Unit = "Count" },
+	}
 
 local bake: Catalog.Capability = "capability.bake"
 local fry: Catalog.Capability = "capability.fry"
@@ -16,7 +30,8 @@ local equipment: { Oven: Catalog.Equipment, Fryer: Catalog.Equipment } = {
 	Fryer = { Id = "equipment.fryer", Capability = fry, Minimum = 160, Maximum = 190, CapacityGrams = 80 },
 }
 
-local offers = {
+local offers: { Flour: Catalog.Offer, Sugar: Catalog.Offer, Dates: Catalog.Offer } = {
+	Dates = { Id = "offer.dates", Item = items.Dates, Grams = 30, Price = 0 },
 	Flour = { Id = "offer.flour", Item = items.Flour, Grams = 120, Price = 5 },
 	Sugar = { Id = "offer.sugar", Item = items.Sugar, Grams = 20, Price = 3 },
 }
@@ -36,16 +51,29 @@ local function pastry(
 		Capability = capability,
 		Celsius = celsius,
 		Ingredients = if sweet then { flour, sugar } else { flour },
-		Yield = 2,
-		SalePrice = 8,
+		Yield = 3,
+		SalePrice = 5,
+		Seconds = 10,
 	}
 end
 
+local recovery: Catalog.Recipe = {
+	Id = "recipe.date_bite",
+	Product = items.Bite,
+	Capability = "capability.hand",
+	Celsius = 0,
+	Ingredients = { { Item = items.Dates, Grams = 30 } },
+	Yield = 1,
+	SalePrice = 3,
+	Seconds = 5,
+}
+
 local recipes = {
+	DateBite = recovery,
 	Bun = pastry("recipe.bun", items.Bun, bake, 180, false),
-	SweetBun = pastry("recipe.sweet_bun", items.Bun, bake, 180, true),
+	SweetBun = pastry("recipe.sweet_bun", items.SweetBun, bake, 180, true),
 	Ring = pastry("recipe.ring", items.Ring, fry, 175, false),
-	SweetRing = pastry("recipe.sweet_ring", items.Ring, fry, 175, true),
+	SweetRing = pastry("recipe.sweet_ring", items.SweetRing, fry, 175, true),
 }
 
 local function start(appliance: Catalog.Equipment, opening: Catalog.Recipe, growth: Catalog.Recipe): Catalog.Start
@@ -53,6 +81,8 @@ local function start(appliance: Catalog.Equipment, opening: Catalog.Recipe, grow
 		Equipment = appliance,
 		Opening = opening,
 		Growth = growth,
+		Recovery = recovery,
+		Offers = { offers.Flour, offers.Sugar, offers.Dates },
 		Stock = { [items.Flour.Id] = 60 },
 		Balance = 0,
 		MinimumSurplus = 2,

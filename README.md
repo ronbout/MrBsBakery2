@@ -2,7 +2,7 @@
 
 Version 0.0.1 — Engineering Foundation approved
 
-The development copy retains provisional art and world geometry. **0.0.2 — Typed Catalog and Configuration** is implemented for review. The [catalog checks](Tests/README.md#typed-catalog-and-configuration) cover logical bakery starts without binding physical equipment.
+The development copy retains provisional art and world geometry. **0.0.3 — Inventory and Headless Production** is implemented for review using the typed catalog. Run `.cache/luau/luau.exe Tests/Demo.luau` for the [business cycle](Tests/README.md#inventory-and-headless-production).
 
 ## Start here
 

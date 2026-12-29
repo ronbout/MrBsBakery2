@@ -1,10 +1,25 @@
 # Developer verification
 
+## Inventory and Headless Production
+
+From the project root, run either demo, one case or the full checks.
+
+```powershell
+.cache/luau/luau.exe Tests/Demo.luau
+.cache/luau/luau.exe Tests/Demo.luau -a fryer
+.cache/luau/luau.exe Tests/Run.luau -a SIM-01/sale-once
+./Tools/Verify.ps1 -Controls
+```
+
+[Demo](Demo.luau) and [business cases](BusinessCases.luau) call the server's [Bakery](../ScriptSync/BakeryServer/Bakery.luau) directly. Use one instance per temporary bakery, unique batch and transaction IDs, and absolute simulated seconds. Retry with the same ID. The server owns the clock, recipes and prices.
+
+Both sample starts sell two of three goods for 10 coins. Whole packs cost 5 for flour and 3 for sugar. After two more batches expect four plain and three sweet goods, 10 g sugar and 2 coins. Skipping sugar leaves 5 coins. Independently, two hand-prepared date bites fund flour from zero with the appliance stored.
+
 ## Typed Catalog and Configuration
 
 Run `./Tools/Verify.ps1 -Controls` or select one case with `.cache/luau/luau.exe Tests/Run.luau -a CAT-03/fryer-only`. All seven cases passed together and individually. Two injected assertion failures appeared together with exit 1 while later cases still ran.
 
-CAT-03 and CAT-04 cover equipment compatibility, seasonal overrides and one-time grants. In [Content](../ScriptSync/BakeryServer/Content.luau), set `ActiveSeason` to true for the fryer and rings. Restore false for the oven and buns. No production, cash flow or persistence is simulated.
+CAT-03 and CAT-04 cover equipment compatibility, seasonal overrides and one-time grants. In [Content](../ScriptSync/BakeryServer/Content.luau), set `ActiveSeason` to true for the fryer and rings. Restore false for the oven and buns.
 
 ## Engineering Foundation
 

@@ -2,6 +2,7 @@
 
 local message = require("../ScriptSync/BakeryShared/Startup")
 local catalogCases = require("./CatalogCases")
+local businessCases = require("./BusinessCases")
 
 type Case = { Name: string, Run: () -> () }
 local cases: { Case } = {}
@@ -17,8 +18,10 @@ local function startup(name: string, context: "Server" | "Client", expected: str
 end
 startup("ENG-03/server-message", "Server", "[Bakery] Server bootstrap started")
 startup("ENG-03/client-message", "Client", "[Bakery] Client bootstrap started")
-for _, case in catalogCases do
-	table.insert(cases, case)
+for _, group in { catalogCases, businessCases } do
+	for _, case in group do
+		table.insert(cases, case)
+	end
 end
 
 local selector: string? = ...

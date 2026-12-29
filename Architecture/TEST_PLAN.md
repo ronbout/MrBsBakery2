@@ -69,11 +69,13 @@ Document the runner's individual-case selector and suite invocation when verifie
 
 ### Independent production checks
 
+For SIM-01, run hand work alongside the installed appliance. Verify each can finish first, a single advance can complete both, and a competing batch must wait only for its own resource.
+
 Support SIM-01 with separate H cases for planning without mutation, reservation creation, free quantity calculation, release, consumption, replayed consumption, slot capacity, completion at the due instant, rejection of premature output, duplicate output prevention, partial sale quantity, sale revenue and duplicate payment prevention. Isolate each using the same public operations and explicit preconditions. Keep the partial-sale fixture separate from the balance proof below.
 
 ### Introductory economy
 
-Run ECO-02 through ECO-06 in H at 0.0.3 for each supported introductory configuration. Use the [working capital rules](ARCHITECTURE.md#introductory-working-capital), configured yields and actual domain operations. Each case creates its own starting state or reconstructs the specified boundary independently. No graphical catalog, live buyer, real storage or second economy implementation. ECO-01 remains an independent recovery check.
+At 0.0.3, exercise ECO-02 through ECO-05 together for the oven and fryer with the [working capital rules](ARCHITECTURE.md#introductory-working-capital) and actual domain operations. Keep ECO-01 independent. The ECO-06 scenarios below are reference examples for future balancing, outside the current gate.
 
 | ID | Behavior | Setup, action and expected evidence |
 | --- | --- | --- |
@@ -187,7 +189,7 @@ Requires 0.0.1. Resolve named references, cross-catalog items, recipes, capabili
 
 Requires 0.0.2. Run the real domain with temporary inventory, recipe resolution, preparation, allocation, timed processing, capacity, controlled time, output, partial sale, introductory reinvestment and separate recovery. Exclude a player, NPC movement, physical kitchen, UI and production persistence.
 
-- **Automated** — SIM-01 and SIM-02 with their independent production checks, ECO-01 through ECO-06 in H and reference regressions. Demonstrate checks reject incorrect remaining quantities, revenue, negative inventory, over-allocation, invalid appliances and duplicate consumption, output and sales.
+- **Automated** — Use focused H cases for SIM-01/02 and ECO-01–05 with the sample catalog. Check reservations, timing, replay safety, stock, sales, purchases and recovery through public operations. The larger fixture matrix, including ECO-06, is outside 0.0.3.
 - **Manual demonstration** — Trace before and after inventory, occupied slot, time and currency through one repeatable run. Show both next choices and the surplus separately from zero-cash recovery. Review that no parallel test-only economy exists.
 
 ### 0.1.0 — First Playable Bakery

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — Inventory and Headless Production (0.0.3 target)
+
+- Fixed hand preparation blocking the oven or fryer. Each resource now finishes and becomes available independently.
+- Added temporary stock, reservations, timed batches, partial sales and pack purchases with replay protection.
+- Demonstrated oven and fryer starts, optional expansion and zero-cash recovery using the same [bakery operations](ScriptSync/BakeryServer/Bakery.luau).
+
 ## Unreleased — Typed Catalog and Configuration (0.0.2 target)
 
 - Added direct typed definitions, equipment compatibility and one-time starting grants for oven and fryer-only configurations. Trusted content needs no startup catalog audit.

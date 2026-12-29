@@ -30,6 +30,11 @@
           "className": "Folder",
           "children": [
             {
+              "name": "Bakery",
+              "className": "ModuleScript",
+              "filePaths": ["ScriptSync/BakeryServer/Bakery.luau"]
+            },
+            {
               "name": "Catalog",
               "className": "ModuleScript",
               "filePaths": ["ScriptSync/BakeryServer/Catalog.luau"]

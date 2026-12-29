@@ -36,6 +36,7 @@ desktop.ini
 *.pem
 *.key
 *.pfx
+*.zip
 credentials.json
 secrets.json
 /secrets/
