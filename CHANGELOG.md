@@ -1,5 +1,13 @@
 # Changelog
 
+## In development — Cooking Experience (0.2.0)
+
+- Restored automatic oven close-ups, hinged loading and retrieval, visible rising and browning, and optional Watch Bake and Step Away controls.
+
+- Expanded the kitchen to 36 studs deep, moved preparation to the central island and fitted arched windows, timber beams, tiled floors and perimeter cabinets.
+
+- Added close-up preparation for buns and sweet buns, with individually poured ingredients, stirring, shaping and tray placement. Players can leave the board and resume.
+
 ## Unreleased — First Playable Bakery (0.1.0 target)
 
 - Connected three movable display cases to individual stock, labels and Kitchen counts. Each case holds 12 products.

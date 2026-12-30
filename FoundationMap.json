@@ -78,6 +78,21 @@
               "className": "Folder",
               "children": [
                 {
+                  "name": "KitchenCamera",
+                  "className": "ModuleScript",
+                  "filePaths": ["ScriptSync/BakeryClient/KitchenCamera.luau"]
+                },
+                {
+                  "name": "Oven",
+                  "className": "ModuleScript",
+                  "filePaths": ["ScriptSync/BakeryClient/Oven.luau"]
+                },
+                {
+                  "name": "Preparation",
+                  "className": "ModuleScript",
+                  "filePaths": ["ScriptSync/BakeryClient/Preparation.luau"]
+                },
+                {
                   "name": "ClientBootstrap",
                   "className": "LocalScript",
                   "filePaths": [

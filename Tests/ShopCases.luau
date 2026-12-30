@@ -12,9 +12,31 @@ local function act(s: Session, ...: string)
 	end
 end
 
+local function step(s: Session, input: unknown)
+	local ok, reason = s.Act("Prep", s.View().Revision, true, input)
+	assert(ok, "Prep: " .. reason)
+end
+local function finish(s: Session)
+	for _ = 1, 3 do
+		step(s, "Stir")
+	end
+	for i = 1, 3 do
+		step(s, { Piece = i })
+		step(s, { Piece = i, Slot = i })
+	end
+end
+local function prepare(s: Session)
+	local work = assert(s.View().Work, "Missing ingredients")
+	for _, ingredient in work.Ingredients do
+		step(s, ingredient.Item.Id)
+	end
+	finish(s)
+end
 local function stocked(): Session
 	local s = Shop.New(config, { "Case 1" })
-	act(s, "recipe.bun", "Pantry", "Prep", "Prep", "Prep", "Oven")
+	act(s, "recipe.bun", "Pantry")
+	prepare(s)
+	act(s, "Prep", "Oven")
 	s.Advance(bakeTime)
 	act(s, "Oven", "Case 1")
 	return s
@@ -77,21 +99,28 @@ local function interruption()
 	assert(flour.Quantity == 60 and flour.Unit == "g", "Pantry changed on recipe switch")
 	act(s, "Pantry")
 	assert(s.View().Stock[1].Quantity == 120, "Return failed")
-	act(s, "recipe.bun", "Pantry", "Prep", "recipe.sweet_bun", "Prep")
+	act(s, "recipe.bun", "Pantry")
+	step(s, "item.flour")
+	act(s, "recipe.sweet_bun")
+	finish(s)
 	assert(s.View().Board == "Bun • Prepared" and s.View().Stock[1].Quantity == 60, "Changed existing dough")
 end
 local function loadOven(s: Session)
-	act(s, "Pantry", "Prep", "Prep", "Prep", "Oven")
+	act(s, "Pantry")
+	prepare(s)
+	act(s, "Prep", "Oven")
 end
 local function overlap()
 	local s = stockedForSwitch(180)
 	loadOven(s)
-	act(s, "Pantry", "Prep", "Prep", "recipe.sweet_bun")
+	act(s, "Pantry")
+	prepare(s)
+	act(s, "recipe.sweet_bun")
 	assert(s.View().Board == "Bun • Prepared" and s.View().Remaining > 0, "Lost overlapping work")
 	s.Advance(bakeTime)
 	act(s, "Oven", "Bench 2", "Prep", "Oven")
 	assert(
-		s.View().Rack[2] == "Bun • Ready" and s.View().Remaining == bakeTime,
+		s.View().Rack[2] == "Bun • Ready" and s.View().Remaining == math.ceil(bakeTime),
 		"Could not reload while storing first batch"
 	)
 	act(s, "Bench 2", "Case 1")
@@ -101,14 +130,29 @@ local function occupied()
 	local s = Shop.New(config, { "Case 1" })
 	act(s, "recipe.bun")
 	loadOven(s)
-	act(s, "Pantry", "Prep", "Prep", "Prep")
+	act(s, "Pantry")
+	prepare(s)
+	act(s, "Prep")
 	assert(not s.Act("Oven", s.View().Revision, true), "Double load")
 	assert(s.View().Held == "Bun • Prepared", "Lost waiting tray")
 	s.Advance(bakeTime)
 	assert(not s.View().Notice:find("collect") and not s.View().Verbs.Oven, "Collection suggested with full hands")
 	assert(not s.Act("Oven", s.View().Revision, true), "Overwrote held tray")
 	act(s, "Prep", "Oven", "Case 1", "Prep", "Oven")
-	assert(#s.View().Cases[1].Goods == 3 and s.View().Remaining == bakeTime, "Could not recover both trays")
+	assert(#s.View().Cases[1].Goods == 3 and s.View().Remaining == math.ceil(bakeTime), "Could not recover both trays")
+end
+local function baking()
+	local s = Shop.New(config, { "Case 1" })
+	act(s, "recipe.bun")
+	loadOven(s)
+	assert(s.View().BakeProgress == 0, "Dough should start raw")
+	s.Advance(bakeTime / 2)
+	assert(s.View().BakeProgress == 0.5, "Bake progress must follow simulated production time")
+	assert(not s.Act("Oven", s.View().Revision, true), "Collected halfway through baking")
+	s.Advance(bakeTime)
+	assert(s.View().BakeProgress == 1, "Finished tray lost its baked appearance")
+	act(s, "Oven")
+	assert(s.View().BakeProgress == 0 and s.View().Held == "Bun • Ready", "Tray did not transfer to hands")
 end
 local function capacity()
 	local start = table.clone(Content.Standard)
@@ -185,7 +229,9 @@ local function freeHands()
 	assert(not s.View().Verbs.Sign and not s.Act("Sign", s.View().Revision, true), "Opened with full hands")
 	act(s, "Pantry", "Sign")
 	assert(s.AtCounter(assert(s.Arrive()), true))
-	act(s, "Pantry", "Prep", "Prep", "Prep")
+	act(s, "Pantry")
+	prepare(s)
+	act(s, "Prep")
 	assert(not s.View().Verbs.Register and not s.Act("Register", s.View().Revision, true), "Served carrying a tray")
 	act(s, "Bench 1", "Register")
 	assert(
@@ -222,7 +268,7 @@ local function blocked()
 	assert(not s.AtCounter(first, false), "Blocked customer reached register")
 	local second = assert(s.Arrive())
 	assert(not s.AtCounter(first, true), "Stale customer stole current visit")
-	assert(#s.View().Cases[1].Goods == 3 and s.View().Balance == 0, "Goods lost on failed visit")
+	assert(#s.View().Cases[1].Goods == 3 and s.View().Balance == config.Start.Balance, "Goods lost on failed visit")
 	assert(s.AtCounter(second, true), "Next customer failed")
 	act(s, "Register")
 end
@@ -243,7 +289,7 @@ local function expansion()
 	s.Advance(bakeTime + config.Start.Growth.Seconds)
 	act(s, "Oven", "Case 1")
 	assert(
-		s.View().Balance == 2 and s.View().Cases[1].Summary == "Bun ×1 / Sweet bun ×3",
+		s.View().Balance == config.Start.Balance + 2 and s.View().Cases[1].Summary == "Bun ×1 / Sweet bun ×3",
 		"Wrong inventory or balance"
 	)
 end
@@ -256,10 +302,11 @@ local function prompts()
 	assert(not s.View().Verbs.Oven and not s.View().Verbs.Prep, "Empty stations offered unusable actions")
 	act(s, "Pantry")
 	assert(
-		s.View().Verbs.Prep == "Mix ingredients" and s.View().Verbs.Pantry == "Return ingredients",
+		s.View().Verbs.Prep == "Start prep" and s.View().Verbs.Pantry == "Return ingredients",
 		"Missing alternative actions"
 	)
-	act(s, "Prep", "Prep", "Prep", "Oven")
+	prepare(s)
+	act(s, "Prep", "Oven")
 	assert(not s.View().Verbs.Oven, "Baking should show progress without a button")
 	s.Advance(bakeTime)
 	assert(s.View().Verbs.Oven == "Collect tray", "Finished oven did not offer collection")
@@ -314,6 +361,48 @@ local function orderFromCases()
 	assert(s.AtCounter(assert(s.Arrive()), true))
 	assert(s.View().Verbs.Register == "Serve bun", "Requested sold-out product")
 end
+local function sweetPrep()
+	local s = stockedForSwitch(120)
+	act(s, "recipe.sweet_bun", "Pantry")
+	assert(not s.Act("Prep", s.View().Revision, false, "item.sugar"), "Remote pour")
+	step(s, "item.sugar")
+	assert(not s.Act("Prep", s.View().Revision, true, "item.sugar"), "Duplicate sugar")
+	assert(not s.Act("Prep", s.View().Revision, true, "Stir"), "Mixed without flour")
+	assert(not s.Act("Prep", s.View().Revision, true), "Picked up incomplete bowl")
+	act(s, "recipe.bun", "Pantry", "Pantry")
+	local w = assert(s.View().Work, "Interrupted batch disappeared")
+	assert(
+		w.Poured["item.sugar"] and w.Product == "Sweet bun" and s.View().Verbs.Prep == "Resume prep",
+		"Lost interrupted batch"
+	)
+	step(s, "item.flour")
+	finish(s)
+	assert(
+		s.View().Board == "Sweet bun • Prepared"
+			and s.View().Stock[1].Quantity == 60
+			and s.View().Stock[2].Quantity == 0,
+		"Wrong prepared batch or double consumption"
+	)
+end
+local function shape()
+	local s = stockedForSwitch(60)
+	act(s, "Pantry")
+	step(s, "item.flour")
+	for _ = 1, 3 do
+		step(s, "Stir")
+	end
+	assert(not s.Act("Prep", s.View().Revision, true, { Piece = 1, Slot = 3 }), "Placed unshaped dough")
+	step(s, { Piece = 1 })
+	step(s, { Piece = 1, Slot = 3 })
+	step(s, { Piece = 2 })
+	assert(not s.Act("Prep", s.View().Revision, true, { Piece = 2, Slot = 3 }), "Overwrote bun")
+	assert(not s.Act("Prep", s.View().Revision, true), "Took partial tray")
+	step(s, { Piece = 2, Slot = 2 })
+	step(s, { Piece = 3 })
+	step(s, { Piece = 3, Slot = 1 })
+	act(s, "Prep")
+	assert(s.View().Held == "Bun • Prepared", "Wrong finished tray")
+end
 local function threeCases()
 	local start = table.clone(Content.Standard)
 	start.Stock = { ["item.flour"] = 720 }
@@ -353,6 +442,9 @@ local function threeCases()
 	assert(#cases[2].Goods == 0 and #cases[3].Goods == 0 and #cases[1].Goods == 11, "Wrong sales order")
 end
 return {
+	{ Name = "Oven/progress", Run = baking },
+	{ Name = "Prep/sweet-interruption", Run = sweetPrep },
+	{ Name = "Prep/individual-buns", Run = shape },
 	{ Name = "NPC-01/customer-order", Run = orderFromCases },
 	{ Name = "UX-01/three-cases", Run = threeCases },
 	{ Name = "UX-01/full-bench", Run = fullBench },

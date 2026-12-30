@@ -35,6 +35,8 @@ The [baseline inventory](Architecture/BASELINE_INVENTORY.md) records history. Ne
 
 ## Finish and maintain
 
+- Save all project screenshots in the project root's `Screenshots/` folder.
+
 - Git maintains source history and Roblox Studio maintains experience history. Ron includes the relevant Roblox place version and useful context in Git commit messages. Local `.rbxl` backups are discretionary and reserved for exceptionally significant milestones.
 
 - Check the diff, untracked files and staged state. Keep changes scoped and commits small, coherent and descriptive when authorized. No secrets, machine settings, backups or generated test artifacts. Do not stage or commit without authorization. Never discard unrelated changes.
@@ -52,3 +54,11 @@ The [baseline inventory](Architecture/BASELINE_INVENTORY.md) records history. Ne
   common parent container.
 - Apply these principles to both Studio-built and runtime-generated
   objects.
+	
+	## Runtime verification and reporting
+
+- Inspect Studio Output after every playtest.
+- Report all unexpected runtime errors and warnings, including those outside the immediate assignment.
+- Distinguish pre-existing issues from newly introduced issues when possible.
+- Never suppress a warning merely to achieve clean output.
+- Passing automated tests does not constitute a clean runtime verification.

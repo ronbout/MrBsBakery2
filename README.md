@@ -1,6 +1,12 @@
 # Mr. B's Bakery - Development
 
-**0.1.0 — First Playable Bakery** is under review. Start Play with one client. The bakery resets each session.
+**0.2.0 — Cooking Experience** is in development. Start Play with one client. The bakery resets each session.
+
+At Prep, tap the measured ingredients, stir or hold the spoon, then round each portion and drag it to the tray. You can also tap a portion and then a tray spot. Back leaves the batch on the board after the first pour.
+
+Use the oven-facing side of the island for Prep. The three tray mats are on the back counter to the right of the oven. Keep the island's `PrepBoard`, pantry's `PantryPoint`, oven's `Tray` and counter's `Bench 1`–`Bench 3` with their stations when moving them.
+
+Load a prepared tray at the upper oven. Choose Watch Bake for a close-up or keep working. Step Away leaves the timer running. Collect the finished tray at the oven.
 
 Walk up to a station and use its action button, E or controller X. Recipes (R) sets the next batch. Pantry (I) shows current quantities. Kitchen (K) lists trays and display quantities. Market (M) dims packs you cannot afford. Use the sign and register with empty hands. Serve waiting customers before closing. See [verification](Tests/README.md).
 

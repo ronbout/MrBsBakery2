@@ -26,15 +26,29 @@ local function bind(machine: string)
 	local folder = Instance.new("Folder")
 	folder.Name = "BakeryLive"
 	folder.Parent = workspace
+	local kitchen = shop:FindFirstChild("Kitchen", true)
+	assert(kitchen, "Missing Kitchen")
+	local board = kitchen:FindFirstChild("PrepBoard")
+	assert(board and board:IsA("BasePart"), "Missing PrepBoard")
+	local function anchorAt(model: Instance, name: string): CFrame
+		local point = model:FindFirstChild(name, true)
+		assert(point and point:IsA("Attachment"), "Missing kitchen attachment " .. name)
+		return point.WorldCFrame
+	end
+	local ovenTray = anchorAt(appliance, "Tray")
 	local points: { [string]: Vector3 } = {
-		Pantry = Vector3.new(-20, 3, -9),
-		Prep = Vector3.new(-5, 3, -9),
-		["Bench 1"] = Vector3.new(12, 3, -9),
-		["Bench 2"] = Vector3.new(16, 3, -9),
-		["Bench 3"] = Vector3.new(20, 3, -9),
-		[machine] = Vector3.new(center.X, 3, center.Z + size.Z / 2 + 2),
+		Pantry = anchorAt(kitchen, "PantryPoint").Position,
+		Prep = (board.CFrame * CFrame.new(0, 0, 3.3)).Position,
+		[machine] = Vector3.new(ovenTray.X, 3, center.Z + size.Z / 2 + 2),
 		Register = register.WorldPosition,
 	}
+	local benches: { CFrame } = {}
+	for i = 1, 3 do
+		local name = "Bench " .. i
+		local surface = anchorAt(kitchen, name)
+		benches[i] = surface
+		points[name] = (surface * CFrame.new(0, 0, 3)).Position
+	end
 	local cases = assert(shop:FindFirstChild("Stations")):FindFirstChild("DisplayCases")
 	assert(cases, "Missing DisplayCases")
 	local caseNames: { string } = {}
@@ -62,21 +76,8 @@ local function bind(machine: string)
 	assert(#caseNames > 0, "No display cases")
 	local signs: { TextLabel } = {}
 	for _, v in shop:GetDescendants() do
-		if
-			v:IsA("BasePart")
-			and v.Position.X > 10
-			and v.Position.X < 22
-			and v.Position.Z < -11.8
-			and v.Position.Z > -15.6
-			and v.Position.Y > 3.35
-			and v.Position.Y < 5
-		then
-			v.Transparency = 1
-		end
-		if v:IsA("TextLabel") then
-			if v.Text == "OPEN" then
-				table.insert(signs, v)
-			end
+		if v:IsA("TextLabel") and v.Text == "OPEN" then
+			table.insert(signs, v)
 		end
 	end
 	local function part(name: string, pos: Vector3, size3: Vector3, color: Color3): Part
@@ -103,15 +104,13 @@ local function bind(machine: string)
 		marker.Transparency = 1
 	end
 
-	for i = 1, 3 do
-		part("Tray mat", Vector3.new(8 + i * 4, 3.4, -13.2), Vector3.new(3.75, 0.05, 2.1), Color3.fromRGB(71, 136, 125))
-	end
-	local light = Instance.new("PointLight")
-	light.Range = 7
-	light.Parent = folder:FindFirstChild(machine)
-	local glass = appliance:FindFirstChild("DoorGlass", true)
-	if glass and glass:IsA("BasePart") then
-		glass.Transparency = 0.76
+	for _, surface in benches do
+		part(
+			"Tray mat",
+			surface.Position + Vector3.new(0, 0.025, 0),
+			Vector3.new(3.75, 0.05, 2.1),
+			Color3.fromRGB(71, 136, 125)
+		)
 	end
 	local food = Instance.new("Folder")
 	food.Name = "Trays"
@@ -123,7 +122,7 @@ local function bind(machine: string)
 		mesh.MeshType = Enum.MeshType.Sphere
 		mesh.Parent = p
 	end
-	local function tray(info: string, at: CFrame, root: BasePart?)
+	local function tray(info: string, at: CFrame, root: BasePart?, target: Model?)
 		if info == "" then
 			return
 		end
@@ -133,8 +132,9 @@ local function bind(machine: string)
 			if round then
 				roundPart(p)
 			end
-			p.Parent = food
+			p.Parent = target or food
 			if root then
+				p:SetAttribute("Carried", true)
 				p.Massless = true
 				p.Anchored = false
 				local weld = Instance.new("WeldConstraint")
@@ -173,10 +173,7 @@ local function bind(machine: string)
 				"Roll",
 				pos,
 				Vector3.new(0.99, 0.72, 1.05),
-				if baked
-					then Color3.fromRGB(197, 103, 32)
-					elseif info:find("Cooking") then Color3.fromRGB(247, 169, 68)
-					else cream,
+				if baked then Color3.fromRGB(197, 103, 32) else cream,
 				true
 			)
 			piece(
@@ -191,6 +188,12 @@ local function bind(machine: string)
 			)
 		end
 	end
+	-- Use the same pan and rolls for the local close-up and the player's hands.
+	local pan = Instance.new("Model")
+	pan.Name = "OvenTray"
+	tray("Ready", ovenTray, nil, pan)
+	pan.WorldPivot = ovenTray
+	pan.Parent = game:GetService("ReplicatedStorage")
 	for _, surface in surfaces do
 		local liner = part("Case liner", Vector3.zero, Vector3.new(5.1, 0.03, 2.32), Color3.fromRGB(239, 208, 154))
 		liner.CFrame = surface.WorldCFrame * CFrame.new(0, 0.015, 0)
@@ -225,9 +228,6 @@ local function bind(machine: string)
 		end
 		previous, carrier = key, torso
 		food:ClearAllChildren()
-		light.Enabled = state.Oven ~= ""
-		light.Color = if state.Oven:find("Ready") then Color3.fromRGB(111, 255, 185) else Color3.fromRGB(255, 156, 48)
-		light.Brightness = 2
 		for _, case in state.Cases do
 			local surface = surfaces[case.Name]
 			local model = assert(surface:FindFirstAncestorOfClass("Model"))
@@ -261,8 +261,9 @@ local function bind(machine: string)
 				crown.Parent = product
 			end
 		end
-		tray(state.Oven, CFrame.new(center.X, 1.86, -12.25))
-		tray(state.Board, CFrame.new(-4.1, if state.Board:find("Dough") then 4.08 else 3.6, -13.25))
+		if state.Board:find("Prepared") then
+			tray(state.Board, board.CFrame * CFrame.new(0, 0.11, 0))
+		end
 		for _, grip in grips do
 			grip:Destroy()
 		end
@@ -290,7 +291,7 @@ local function bind(machine: string)
 			end
 		end
 		for i, info in state.Rack do
-			tray(info, CFrame.new(12 + (i - 1) * 4, 3.55, -13.2))
+			tray(info, benches[i] * CFrame.new(0, 0.13, 0))
 		end
 	end
 	local function visit(atCounter: (boolean, (string) -> ()) -> ())

@@ -48,8 +48,7 @@ local function pastry(
 		Ingredients = if sweet then { flour, sugar } else { flour },
 		Yield = 3,
 		SalePrice = 5,
-		-- Seconds = 24,
-		Seconds = 4, -- for testing
+		Seconds = if capability == bake then 9.5 else 4, -- Includes loading before the eight-second bake.
 	}
 end
 

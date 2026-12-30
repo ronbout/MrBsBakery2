@@ -7,6 +7,7 @@ local Content = require("../ScriptSync/BakeryServer/Content")
 -- Small fixed fixtures keep accounting and timing expectations independent of play tuning.
 local function fixture(config: Catalog.Configuration)
 	local start = table.clone(config.Start)
+	start.Balance = 0
 	start.Stock = { ["item.flour"] = 60 }
 	start.Opening = table.clone(start.Opening)
 	start.Opening.Seconds = 10

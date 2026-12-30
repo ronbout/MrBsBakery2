@@ -15,6 +15,10 @@ local function new(config: Catalog.Configuration, caseNames: { string })
 	local selected: Catalog.Recipe? = nil
 	local held: Tray? = nil
 	local board: Tray? = nil
+	local poured: { [string]: boolean } = {}
+	local turns = 0
+	-- Each portion is unshaped (0), rounded (-1) or in its numbered tray spot.
+	local pieces: { number } = {}
 	local oven: Tray? = nil
 	local rack: { [string]: Tray } = {}
 	local places = { "Bench 1", "Bench 2", "Bench 3" }
@@ -73,7 +77,66 @@ local function new(config: Catalog.Configuration, caseNames: { string })
 		return false
 	end
 
-	local function act(action: string, version: number, near: boolean, cart: unknown?): (boolean, string)
+	local function prepare(input: unknown): boolean
+		local batch = board or held
+		if not batch or (board and held) or batch.Stage == "Prepared" then
+			return false
+		end
+		if batch.Stage == "Ingredients" or batch.Stage == "Adding" then
+			local found = false
+			for _, ingredient in batch.Recipe.Ingredients do
+				if input == ingredient.Item.Id and not poured[ingredient.Item.Id] then
+					found = true
+				end
+			end
+			if not found or type(input) ~= "string" then
+				return false
+			end
+			if not board then
+				if not bakery.Prepare(batch.Id) then
+					return false
+				end
+				board, held = batch, nil
+				turns = 0
+				pieces = table.create(batch.Recipe.Yield, 0)
+			end
+			poured[input] = true
+			batch.Stage = "Mixing"
+			for _, ingredient in batch.Recipe.Ingredients do
+				if not poured[ingredient.Item.Id] then
+					batch.Stage = "Adding"
+				end
+			end
+		elseif batch.Stage == "Mixing" and input == "Stir" then
+			turns += 1
+			if turns == 3 then
+				batch.Stage = "Dough"
+			end
+		elseif batch.Stage == "Dough" and type(input) == "table" then
+			-- The remote supplied a table. Both fields are still untrusted.
+			local fields = input :: { [string]: unknown }
+			local i, slot = fields.Piece, fields.Slot
+			if type(i) ~= "number" or not pieces[i] then
+				return false
+			end
+			if pieces[i] == 0 and slot == nil then
+				pieces[i] = -1
+			elseif pieces[i] == -1 and type(slot) == "number" and pieces[slot] and not table.find(pieces, slot) then
+				pieces[i] = slot
+				if not table.find(pieces, 0) and not table.find(pieces, -1) then
+					batch.Stage = "Prepared"
+					table.clear(poured)
+				end
+			else
+				return false
+			end
+		else
+			return false
+		end
+		return true
+	end
+
+	local function act(action: string, version: number, near: boolean, payload: unknown?): (boolean, string)
 		if version ~= revision then
 			return false, "That changed. Try again."
 		end
@@ -91,7 +154,7 @@ local function new(config: Catalog.Configuration, caseNames: { string })
 			end
 		end
 		if action == "Checkout" then
-			local ok, reason = bakery.Checkout("buy" .. id, cart)
+			local ok, reason = bakery.Checkout("buy" .. id, payload)
 			if ok then
 				notify("Ingredients delivered to the pantry")
 				revision += 1
@@ -163,20 +226,13 @@ local function new(config: Catalog.Configuration, caseNames: { string })
 				end
 			end
 		elseif action == "Prep" then
-			if prep then
-				if hand then
-					return false, "Clear your hands to use this board"
+			if payload ~= nil then
+				if not prepare(payload) then
+					return false, "Check the prep board"
 				end
-				if prep.Stage == "Dough" then
-					prep.Stage = "Prepared"
-				else
-					held, board = prep, nil
-				end
-			elseif hand and hand.Stage == "Ingredients" then
-				assert(bakery.Prepare(hand.Id))
-				hand.Stage = "Dough"
-				board, held = hand, nil
-			elseif hand and hand.Stage == "Prepared" then
+			elseif prep and not hand and prep.Stage == "Prepared" then
+				held, board = prep, nil
+			elseif not prep and hand and hand.Stage == "Prepared" then
 				board, held = hand, nil
 			else
 				return false, "Bring ingredients from the pantry"
@@ -267,7 +323,7 @@ local function new(config: Catalog.Configuration, caseNames: { string })
 	local function view()
 		local v = bakery.View()
 		local hand, prep, heat = held, board, oven
-		local remaining = math.max(0, math.ceil((v.Due or v.Time) - v.Time))
+		local seconds = math.max(0, (v.Due or v.Time) - v.Time)
 
 		local verbs: { [string]: string } = {
 
@@ -283,13 +339,25 @@ local function new(config: Catalog.Configuration, caseNames: { string })
 			verbs.Register = "Serve " .. string.lower(display[order].Tray.Recipe.Product.Name)
 		end
 		if prep and not hand then
-			verbs.Prep = if prep.Stage == "Dough" then "Shape dough" else "Pick up tray"
+			verbs.Prep = if prep.Stage == "Prepared" then "Pick up tray" else "Resume prep"
 		elseif hand and not prep then
 			if hand.Stage == "Prepared" then
 				verbs.Prep = "Set down tray"
 			elseif hand.Stage == "Ingredients" then
-				verbs.Prep = "Mix ingredients"
+				verbs.Prep = "Start prep"
 			end
+		end
+		local work = nil
+		local batch = prep or hand
+		if batch and ((prep and prep.Stage ~= "Prepared") or (not prep and batch.Stage == "Ingredients")) then
+			work = {
+				Product = batch.Recipe.Product.Name,
+				Stage = batch.Stage,
+				Ingredients = batch.Recipe.Ingredients,
+				Poured = table.clone(poured),
+				Turns = if prep then turns else 0,
+				Pieces = if prep then table.clone(pieces) else {},
+			}
 		end
 		if heat then
 			if heat.Stage == "Ready" and not hand and canUnload(heat) then
@@ -378,9 +446,11 @@ local function new(config: Catalog.Configuration, caseNames: { string })
 			Recipes = choices,
 			Held = describe(hand),
 			Board = describe(prep),
+			Work = work,
 			Oven = describe(heat),
 			Rack = resting,
-			Remaining = remaining,
+			Remaining = math.ceil(seconds),
+			BakeProgress = if heat then 1 - seconds / heat.Recipe.Seconds else 0,
 			NoticeId = noticeId,
 			Notice = if v.Time < untilTime then notice else "",
 		}

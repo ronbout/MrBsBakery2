@@ -28,6 +28,8 @@ These are pacing hypotheses for playtests. Do not gate player actions on elapsed
 
 ## Kitchen and sales
 
+The oven briefly takes the camera for loading and retrieval. Watch Bake is optional. Buns rise and brown while the player watches or works elsewhere. Step Away and completion both return control without collecting the tray.
+
 **Advance production** starts with the player choosing products, batch sizes and supported options. Gather the needed materials efficiently in one trip for the preparation activity, or use direct selection where enabled. Prepare, process, cool, assemble or finish only as the recipe requires. Move a tray or bowl when possession or travel matters. Do not require a separate trip for every spoonful.
 
 **Custom orders** describe desired products, quantities and supported attributes. A player can serve an order from existing stock, new production or both. An order can span several batches. A batch can supply several customers. Explain optional challenges requiring purchases before acceptance. Avoid offering impossible requests. Honor the agreed reward and show any deadline and consequences.
@@ -123,7 +125,7 @@ The [milestone gates](TEST_PLAN.md#milestone-gates) own dependencies, exclusions
 | 0.0.2 — Typed Catalog and Configuration | Vary the starting bakery and a seasonal override through definitions. |
 | 0.0.3 — Inventory and Headless Production | Prove partial sales, replenishment, expansion, surplus and separate recovery without a world. |
 | 0.1.0 — First Playable Bakery | Complete and repeat a physical bake-to-sale loop. Begin player observations here. |
-| 0.2.0 — Cooking Experience and Composable Production | Make and personalize products with reusable components and competing jobs. |
+| 0.2.0 — Cooking Experience and Composable Production | Begin with hands-on preparation of buns and sweet buns. Pour, stir, shape and place individual buns. Allow interruption and resumption. Later work covers reusable components and competing jobs. |
 | 0.3.0 — Persistence and Business | Leave and return with progress intact. |
 | 0.4.0 — Progression and Community | Earn recognition, improve the bakery and meet returning neighbors. |
 | 0.5.0 — Commercial Integration | Buy, verify and restore an advertised cosmetic. |

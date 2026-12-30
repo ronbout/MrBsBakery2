@@ -49,13 +49,13 @@ Players.PlayerRemoving:Connect(function(player)
 		owner = nil
 	end
 end)
-remote.OnServerEvent:Connect(function(player: Player, action: unknown, revision: unknown, cart: unknown)
+remote.OnServerEvent:Connect(function(player: Player, action: unknown, revision: unknown, payload: unknown)
 	if
 		player ~= owner
 		or type(action) ~= "string"
 		or #action > 48
 		or type(revision) ~= "number"
-		or os.clock() - last < 0.15
+		or os.clock() - last < (if action == "Prep" and payload ~= nil then 0.05 else 0.15)
 	then
 		return
 	end
@@ -70,7 +70,7 @@ remote.OnServerEvent:Connect(function(player: Player, action: unknown, revision:
 	local anchor = world.Interactions[action]
 	local behind = if anchor then anchor.WorldCFrame:PointToObjectSpace(root.Position).Z < 4 else root.Position.Z < 0
 	local nearby = point ~= nil and (point - root.Position).Magnitude <= 5.5 and behind
-	local ok, reason = shop.Act(action, revision, nearby, cart)
+	local ok, reason = shop.Act(action, revision, nearby, payload)
 	if not ok then
 		remote:FireClient(player, shop.View(), reason)
 	else

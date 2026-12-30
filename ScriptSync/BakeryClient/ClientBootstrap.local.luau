@@ -9,6 +9,9 @@ local message = require(storage:WaitForChild("BakeryShared"):WaitForChild("Start
 local remote = storage:WaitForChild("BakeryAction")
 assert(remote:IsA("RemoteEvent"), "Missing bakery actions")
 local live = workspace:WaitForChild("BakeryLive")
+local Preparation = require(script.Parent.Preparation)
+local Oven = require(script.Parent.Oven)
+local bindKitchenCamera = require(script.Parent.KitchenCamera)
 type Choice = { Id: string, Text: string, Status: string, Reason: string? }
 
 type View = {
@@ -23,7 +26,9 @@ type View = {
 	Machine: string,
 	Held: string,
 	Board: string,
+	Work: Preparation.Work?,
 	Oven: string,
+	BakeProgress: number,
 	Rack: { string },
 	Remaining: number,
 	Notice: string,
@@ -349,12 +354,38 @@ for i, b in options do
 		setPage("")
 	end)
 end
+local prep = Preparation.new(screen, function(step: unknown)
+	if state then
+		remote:FireServer("Prep", state.Revision, step)
+	end
+end)
+local ovenView = Instance.new("ScreenGui")
+ovenView.Name = "OvenView"
+ovenView.Enabled = false
+ovenView.ResetOnSpawn = false
+ovenView.Parent = screen.Parent
+local away = button(ovenView, "Step Away", 0, 0, 178, 44, berry)
+away.AnchorPoint = Vector2.new(0.5, 1)
+away.Position = UDim2.new(0.5, 0, 1, -12)
+local oven = Oven.new(screen, ovenView, away)
+task.spawn(bindKitchenCamera)
+local function canWatch(v: View, name: string): boolean
+	return name == "Oven" and v.Oven ~= "" and v.Remaining > 0
+end
 local function interact(name: string)
 	local v = state
-	if menu.Visible or not v or not v.Verbs[name] or v.Verbs[name] == "" then
+	if menu.Visible or oven.Active() or not v then
 		return
 	end
-	send(name)
+	if canWatch(v, name) then
+		oven.Watch()
+	elseif not v.Verbs[name] or v.Verbs[name] == "" then
+		return
+	elseif name == "Prep" and v.Work then
+		prep.Open()
+	else
+		send(name)
+	end
 end
 
 -- Keep each control on its own work surface. Only the closest action gets the shortcut.
@@ -365,7 +396,10 @@ local function station(point: BasePart)
 	local name = point.Name
 	local display = point:GetAttribute("DisplayCase") == true
 	local front = display or name == "Register"
-	local offset = if front then Vector3.new(0, 1.55, 3) else Vector3.new(0, 1.15, -3)
+	local offset = if front
+		then Vector3.new(0, 1.55, 3)
+		elseif name == "Oven" then Vector3.new(0, 3, -3)
+		else Vector3.new(0, 1.15, if name == "Prep" then 3 else -3)
 	local card = Instance.new("Frame")
 	style(card, prompts, 0, 0, 166, 50, green)
 	card.Name = name
@@ -410,13 +444,14 @@ local function station(point: BasePart)
 		local verb = v.Verbs[name]
 		local key = if not focus or input.TouchEnabled then "" elseif input.GamepadEnabled then "  [X]" else "  [E]"
 		title.Text = string.upper(name) .. key
-		action.Text = if verb
-			then verb
+		action.Text = if canWatch(v, name)
+			then `Watch Bake • {v.Remaining}s`
+			elseif verb then verb
 			elseif v.Remaining > 0 then `Baking • {v.Remaining}s`
 			elseif v.Held ~= "" then "Ready • Hands full"
 			else "Ready • No space"
-		action.Active = verb ~= nil
-		local color = if verb then green else cocoa
+		action.Active = verb ~= nil or canWatch(v, name)
+		local color = if action.Active then green else cocoa
 		arrow.BackgroundColor3 = color
 		local identity = verb or (if v.Remaining > 0 then "Baking" else "Ready")
 		if not card.Visible or last ~= identity then
@@ -487,6 +522,7 @@ game:GetService("RunService").RenderStepped:Connect(function()
 			char
 			and not menu.Visible
 			and inRange
+			and (item.Name ~= "Prep" or prep.Ready())
 			and distance < 5
 			and ((verb and verb ~= "") or baking or inspecting)
 		then
@@ -506,7 +542,7 @@ game:GetService("RunService").RenderStepped:Connect(function()
 						end
 					end
 				end
-				if verb and distance < closest then
+				if (verb or canWatch(v, item.Name)) and distance < closest then
 					closest = distance
 					focused = item.Name
 					target = p
@@ -538,10 +574,16 @@ game:GetService("RunService").RenderStepped:Connect(function()
 	end
 end)
 input.InputBegan:Connect(function(key, processed)
-	if processed then
+	if processed or prep.Active() then
 		return
 	end
 	local k = key.KeyCode
+	if oven.Active() then
+		if k == Enum.KeyCode.ButtonB or k == Enum.KeyCode.E or k == Enum.KeyCode.Backspace then
+			oven.StepAway()
+		end
+		return
+	end
 	if k == Enum.KeyCode.E or k == Enum.KeyCode.ButtonX then
 		interact(focused)
 	elseif k == Enum.KeyCode.R or k == Enum.KeyCode.ButtonY then
@@ -559,6 +601,11 @@ end)
 remote.OnClientEvent:Connect(function(v: View, reason: string?)
 	local previous = state
 	state = v
+	oven.Update(v.Oven, v.BakeProgress)
+	away.Text = `Step Away  •  {v.Remaining}s`
+	if not previous or previous.Revision ~= v.Revision or reason then
+		prep.Update(v.Work)
+	end
 	if reason then
 		announce("CHECK", reason, 3)
 	elseif v.Notice ~= "" and (not previous or previous.NoticeId ~= v.NoticeId) then

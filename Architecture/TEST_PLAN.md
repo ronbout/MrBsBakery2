@@ -189,6 +189,8 @@ Requires 0.0.2. Run the real domain with temporary inventory, recipe resolution,
 
 Requires 0.0.3 and a minimal physical contract. Bind the introductory route, gathering, station, display, sign, customer, sale, income and replenishment. Exclude broad content, employee logic and paid commerce.
 
+- **Prep streaming** — Delay PrepBoard for over five seconds. Verify the HUD starts without a yield warning, Prep appears only when the board arrives and interrupted work returns when it streams back.
+- **Kitchen camera** — Stand against the pantry, gather flour and orbit 360° before walking to the island. Check smooth zoom in and recovery at the pantry, icebox and oven. Fixtures stay visible throughout. Verify preparation and Watch Bake close-ups.
 - **Automated** — Rerun the headless loop and basic WLD-01, manual service and command validation as applicable.
 - **Manual demonstration** — UX-01 and the first available Market and voluntary spending paths of UX-05 and UX-06 on desktop and small phone. Prepare, cook, display, open, observe payment, replenish and repeat. Begin uncoached player observation now.
 
