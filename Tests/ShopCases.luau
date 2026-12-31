@@ -85,6 +85,25 @@ local function unlock()
 	local ok, why = s.Act(start.Growth.Id, 0, false)
 	assert(not ok and why == start.Growth.LockReason, "Ignored unlock condition")
 end
+local function basket()
+	local s = stockedForSwitch(120)
+	local plain = assert(s.View().Gather, "Missing bun ingredients")
+	assert(#plain == 1 and plain[1].Item.Id == "item.flour" and plain[1].Grams == 60, "Wrong plain bun pick")
+	act(s, "recipe.sweet_bun")
+	local picks = assert(s.View().Gather, "Missing sweet bun ingredients")
+	assert(#picks == 2 and picks[2].Item.Id == "item.sugar" and picks[2].Grams == 10, "Missing sugar pick")
+	local before = s.View()
+	assert(before.Stock[1].Quantity == 120 and before.Stock[2].Quantity == 10, "Preview removed stock")
+	act(s, "Pantry")
+	assert(not s.Act("Pantry", before.Revision, true), "Accepted a repeated basket")
+	local full = s.View()
+	assert(
+		not full.Gather and full.Stock[1].Quantity == 60 and full.Stock[2].Quantity == 0,
+		"Incorrect basket transfer"
+	)
+	act(s, "Pantry")
+	assert(s.View().Gather and s.View().Stock[2].Quantity == 10, "Return did not restore gathering")
+end
 local function emptyPantry()
 	local s = stockedForSwitch(60)
 	act(s, "Pantry")
@@ -298,7 +317,7 @@ local function prompts()
 	assert(s.View().Selected == "" and s.View().Verbs.Pantry == "", "Pantry offered a default recipe")
 	assert(not s.Act("Pantry", 0, true), "Gathered before choosing a recipe")
 	act(s, "recipe.bun")
-	assert(s.View().Verbs.Pantry == "Gather for 3 buns", "Missing gathering prompt after selection")
+	assert(s.View().Verbs.Pantry == "Select Ingredients for 3 Buns", "Missing gathering prompt after selection")
 	assert(not s.View().Verbs.Oven and not s.View().Verbs.Prep, "Empty stations offered unusable actions")
 	act(s, "Pantry")
 	assert(
@@ -364,8 +383,10 @@ end
 local function sweetPrep()
 	local s = stockedForSwitch(120)
 	act(s, "recipe.sweet_bun", "Pantry")
+	assert(s.View().CarryingIngredients, "Missing basket after gathering")
 	assert(not s.Act("Prep", s.View().Revision, false, "item.sugar"), "Remote pour")
 	step(s, "item.sugar")
+	assert(not s.View().CarryingIngredients, "Basket remained after pouring")
 	assert(not s.Act("Prep", s.View().Revision, true, "item.sugar"), "Duplicate sugar")
 	assert(not s.Act("Prep", s.View().Revision, true, "Stir"), "Mixed without flour")
 	assert(not s.Act("Prep", s.View().Revision, true), "Picked up incomplete bowl")
@@ -441,7 +462,56 @@ local function threeCases()
 	local cases = s.View().Cases
 	assert(#cases[2].Goods == 0 and #cases[3].Goods == 0 and #cases[1].Goods == 11, "Wrong sales order")
 end
+local function gatheringLocations()
+	local s = Shop.New(Catalog.Resolve(Content.Playtest), { "Case 1" })
+	for _, choice in s.View().Recipes do
+		act(s, choice.Id)
+		local picks = assert(s.View().Gather, "Missing ingredients for " .. choice.Id)
+		local before = s.View().Stock
+		for _, pick in picks do
+			local chilled = pick.Item.Id == "item.eggs" or pick.Item.Id == "item.milk"
+			assert(
+				pick.Item.Storage == (if chilled then "Refrigerator" else "Pantry"),
+				"Wrong shelf for " .. pick.Item.Name
+			)
+		end
+		act(s, "Pantry", "Pantry")
+		for i, item in s.View().Stock do
+			assert(item.Quantity == before[i].Quantity, "Incorrect return for " .. item.Name)
+		end
+	end
+end
+local function playtestStart()
+	local s = Shop.New(Catalog.Resolve(Content.Playtest), { "Case 1" })
+	local v = s.View()
+	assert(v.Balance == 50 and #v.Stock == 4, "Incomplete test grant")
+	for _, choice in v.Recipes do
+		assert(choice.Status == "Ready", choice.Id .. " unavailable in testing")
+	end
+	act(s, "recipe.brioche_bun", "Pantry")
+	local stock = s.View().Stock
+	for i, grams in { 60, 10, 15, 15 } do
+		assert(stock[i].Quantity == v.Stock[i].Quantity - grams, "Wrong deduction for " .. stock[i].Name)
+	end
+	prepare(s)
+	act(s, "Prep", "Oven")
+	s.Advance(bakeTime)
+	act(s, "Oven", "Case 1")
+	assert(#s.View().Cases[1].Goods == 3, "Brioche did not reach display")
+end
+local function normalStart()
+	local s = Shop.New(config, { "Case 1" })
+	local v = s.View()
+	assert(
+		v.Balance == 0 and #v.Stock == 2 and v.Stock[1].Quantity == 120 and v.Stock[2].Quantity == 0,
+		"Test stock leaked"
+	)
+	assert(v.Recipes[2].Status == "Missing" and not s.Act("recipe.brioche_bun", 0, true), "Test recipe leaked")
+end
 return {
+	{ Name = "Start/playtest", Run = playtestStart },
+	{ Name = "Pantry/storage-and-returns", Run = gatheringLocations },
+	{ Name = "Start/standard", Run = normalStart },
 	{ Name = "Oven/progress", Run = baking },
 	{ Name = "Prep/sweet-interruption", Run = sweetPrep },
 	{ Name = "Prep/individual-buns", Run = shape },
@@ -455,6 +525,7 @@ return {
 	{ Name = "Recipes/eligibility", Run = eligibility },
 	{ Name = "Recipes/locked", Run = unlock },
 	{ Name = "Recipes/gather-return", Run = emptyPantry },
+	{ Name = "Pantry/basket", Run = basket },
 	{ Name = "UX-05/command-rejection", Run = commands },
 	{ Name = "UX-01/resume-and-return", Run = interruption },
 	{ Name = "UX-01/independent-oven", Run = overlap },

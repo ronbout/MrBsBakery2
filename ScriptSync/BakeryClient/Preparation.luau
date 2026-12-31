@@ -114,6 +114,10 @@ local function new(hud: ScreenGui, send: (unknown) -> ())
 	local contents: Part? = nil
 	local bowl = surface * cf(0.54, 0, 0)
 	local function cupAt(i: number, n: number): CFrame
+		if n > 2 then
+			local side = if i <= 2 then -1 else 1
+			return surface * cf(0.24 + side * 1.62, 0, if i % 2 == 1 then -0.52 else 0.52)
+		end
 		return surface * cf(-1.06, 0, (i - (n + 1) / 2) * 1.04)
 	end
 	local function spot(i: number, n: number, onTray: boolean): CFrame
@@ -162,13 +166,24 @@ local function new(hud: ScreenGui, send: (unknown) -> ())
 			for i, ingredient in w.Ingredients do
 				local id = ingredient.Item.Id
 				local at = cupAt(i, #w.Ingredients)
-				local color = if id == "item.sugar" then berry else mint
+				local color = if id == "item.sugar"
+					then berry
+					elseif id == "item.eggs" then Color3.fromRGB(159, 86, 28)
+					elseif id == "item.milk" then Color3.fromRGB(42, 102, 161)
+					else mint
 				if not w.Poured[id] then
 					local cup = group(scene, ingredient.Item.Name)
 					cups[id] = cup
 					vessel(cup, at, 0.78, color)
 					part(cup, "Measure", at * cf(0, 0.25, 0), vec(0.65, 0.19, 0.65), ivory, "round")
-					part(cup, "Handle", at * cf(-0.46, 0.17, 0), vec(0.36, 0.1, 0.15), color, "round")
+					part(
+						cup,
+						"Handle",
+						at * cf(if i > 2 then 0.46 else -0.46, 0.17, 0),
+						vec(0.36, 0.1, 0.15),
+						color,
+						"round"
+					)
 					local l = tag(`{ingredient.Item.Name} · {ingredient.Grams} g`, 108, 26, color)
 					l.TextSize = 13
 					l.Interactable = false

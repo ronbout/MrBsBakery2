@@ -30,7 +30,7 @@ These are pacing hypotheses for playtests. Do not gate player actions on elapsed
 
 The oven briefly takes the camera for loading and retrieval. Watch Bake is optional. Buns rise and brown while the player watches or works elsewhere. Step Away and completion both return control without collecting the tray.
 
-**Advance production** starts with the player choosing products, batch sizes and supported options. Gather the needed materials efficiently in one trip for the preparation activity, or use direct selection where enabled. Prepare, process, cool, assemble or finish only as the recipe requires. Move a tray or bowl when possession or travel matters. Do not require a separate trip for every spoonful.
+**Advance production** starts with the player choosing products, batch sizes and supported options. At the pantry, pick the highlighted ingredients from the shelf in any order. Completing the basket gathers the whole batch in one trip. Leaving early changes no stock. Carry the filled basket to Prep or return its contents by revisiting the pantry. Prepare, process, cool, assemble or finish only as the recipe requires. Move a tray or bowl when possession or travel matters. Do not require a separate trip for every spoonful.
 
 **Custom orders** describe desired products, quantities and supported attributes. A player can serve an order from existing stock, new production or both. An order can span several batches. A batch can supply several customers. Explain optional challenges requiring purchases before acceptance. Avoid offering impossible requests. Honor the agreed reward and show any deadline and consequences.
 

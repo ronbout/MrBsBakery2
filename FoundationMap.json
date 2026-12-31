@@ -88,6 +88,11 @@
                   "filePaths": ["ScriptSync/BakeryClient/Oven.luau"]
                 },
                 {
+                  "name": "Pantry",
+                  "className": "ModuleScript",
+                  "filePaths": ["ScriptSync/BakeryClient/Pantry.luau"]
+                },
+                {
                   "name": "Preparation",
                   "className": "ModuleScript",
                   "filePaths": ["ScriptSync/BakeryClient/Preparation.luau"]

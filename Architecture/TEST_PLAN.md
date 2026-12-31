@@ -196,6 +196,15 @@ Requires 0.0.3 and a minimal physical contract. Bind the introductory route, gat
 
 ### 0.2.0 — Cooking Experience and Composable Production
 
+- **Shelf visibility** — On both shelves verify that the rear item stays behind until the front item clears, then slides forward. The last portion has no replacement. Cancel mid-slide and check for duplicates. Complete gathering and return the basket to restore stock.
+- **Refrigerator inspection** — Hold the pointer on the upper door while crossing the seven-stud boundary in both directions. Check hover and click just inside and outside, with a menu open and while gathering. Only eligible clicks should toggle the door and light. Verify walk-away closure, normal camera control and that tapping food does nothing.
+
+- **Cold storage** — With Testing on, verify plain and sweet buns skip the refrigerator. For milk buns, only milk should be selectable after flour. For brioche, cancel after picking eggs and check unchanged stock. Repeat through completion on desktop and phone. Verify the same basket carries all four items, the door closes, the light turns off and returning the basket restores both shelves.
+
+- **Shelf stock** — Start with flour alone. Buy sugar and select plain buns. Both bags should appear with only flour highlighted. Gather two sweet bun batches, starting Prep between them. At zero stock both labels remain. Returning the second batch restores both bags.
+
+- **Pantry** — Buy sugar and select sweet buns. Check the empty basket and pulsing targets. Pick sugar first and back out. Check unchanged stock and restored shelves. Reopen, double-tap flour and pick sugar. Verify a single transfer of 60 g flour and 10 g sugar. Check both bags in hand. Turning in place must not offer a return. Walk away and back to return them. Gather again and enter Prep. The basket should disappear and only come back if leaving before pouring. Repeat on a small phone viewport.
+
 Requires 0.1.0. Prove enjoyable preparation, decoration, independent branches, manufactured components, partial stock, equipment limits and postponement. Exclude general staff AI, burning and advanced realism.
 
 - **Automated** — CAT-05, SIM-03 through SIM-08 and supported interaction validation.

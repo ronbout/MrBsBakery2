@@ -2,6 +2,12 @@
 
 **0.2.0 — Cooking Experience** is in development. Start Play with one client. The bakery resets each session.
 
+In [Content.luau](ScriptSync/BakeryServer/Content.luau), `Testing = true` starts Studio playtests with 50 coins, four stocked ingredients and four oven recipes. Set it to `false` before Play to test the normal start. Live servers ignore this switch.
+
+Choose a recipe and approach the pantry. Tap the highlighted ingredients in any order on each shelf. The basket moves to the refrigerator only when needed. Back cancels the entire trip without using ingredients. Check both locations under Stock. To return a full basket, revisit the pantry.
+
+To inspect the refrigerator without gathering, tap the upper door. Tap again or walk away to close it.
+
 At Prep, tap the measured ingredients, stir or hold the spoon, then round each portion and drag it to the tray. You can also tap a portion and then a tray spot. Back leaves the batch on the board after the first pour.
 
 Use the oven-facing side of the island for Prep. The three tray mats are on the back counter to the right of the oven. Keep the island's `PrepBoard`, pantry's `PantryPoint`, oven's `Tray` and counter's `Bench 1`–`Bench 3` with their stations when moving them.

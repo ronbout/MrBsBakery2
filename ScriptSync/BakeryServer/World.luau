@@ -1,6 +1,7 @@
 --!strict
 local storage = game:GetService("ServerStorage")
-local function bind(machine: string)
+local Catalog = require(script.Parent.Catalog)
+local function bind(machine: string, offers: { Catalog.Offer })
 	local shop = workspace:FindFirstChild("SprinkleBakery")
 	assert(shop, "Missing SprinkleBakery")
 	local installed = shop:FindFirstChild("InstalledEquipment")
@@ -30,6 +31,41 @@ local function bind(machine: string)
 	assert(kitchen, "Missing Kitchen")
 	local board = kitchen:FindFirstChild("PrepBoard")
 	assert(board and board:IsA("BasePart"), "Missing PrepBoard")
+	local pantry = assert(kitchen:FindFirstChild("Pantry"))
+	local fridge = assert(kitchen:FindFirstChild("Mint icebox"))
+	local extras = storage:FindFirstChild("TestPantry")
+	local shelves: { [string]: { Bag: Model, Plaque: Model, Stock: Instance, Trim: Instance } } = {}
+	local shelfOwner: Player? = nil
+	local slots: { [Instance]: number } = {}
+	for _, offer in offers do
+		local item = offer.Item
+		local cold = item.Storage == "Refrigerator"
+		local station = if cold then fridge else pantry
+		local shelf = station:FindFirstChild(if cold then "Chilled shelf" else "Maple shelf 2")
+		local bag = pantry:FindFirstChild(item.Name, true) or (extras and extras:FindFirstChild(item.Name))
+		local plaque = pantry:FindFirstChild(item.Name .. " plaque", true)
+			or (extras and extras:FindFirstChild(item.Name .. " plaque"))
+		assert(
+			shelf and shelf:IsA("BasePart") and bag and bag:IsA("Model") and plaque and plaque:IsA("Model"),
+			"Missing shelf props for " .. item.Name
+		)
+		local slot = (slots[station] or 0) + 1
+		slots[station] = slot
+		local at = shelf.CFrame * CFrame.new((slot - 1.5) * 2.04, 0, 0)
+		-- Leave space for two items on the shallow glass shelf.
+		if cold and bag:GetExtentsSize().Z > 0.9 then
+			bag:ScaleTo(bag:GetScale() * 0.9 / bag:GetExtentsSize().Z)
+		end
+		bag:PivotTo(at * CFrame.new(0, 0.16, if cold then 1.28 else 1.18) * bag:GetPivot().Rotation)
+		plaque:PivotTo(at * CFrame.new(0, 0, 1.94))
+		shelves[item.Id] = {
+			Bag = bag,
+			Plaque = plaque,
+			Stock = assert(station:FindFirstChild("Ingredients")),
+			Trim = assert(station:FindFirstChild("Shelf trim")),
+		}
+		bag.Parent, plaque.Parent = nil, nil
+	end
 	local function anchorAt(model: Instance, name: string): CFrame
 		local point = model:FindFirstChild(name, true)
 		assert(point and point:IsA("Attachment"), "Missing kitchen attachment " .. name)
@@ -143,27 +179,6 @@ local function bind(machine: string)
 				weld.Parent = p
 			end
 		end
-		if info:find("Ingredients") or info:find("Dough") then
-			piece("Mixing bowl", Vector3.zero, Vector3.new(2.1, 1.14, 2.1), Color3.fromRGB(50, 152, 141), true)
-			piece("Flour", Vector3.new(0, 0.38, 0), Vector3.new(2.12, 0.22, 2.12), Color3.fromRGB(255, 249, 232), true)
-			piece(
-				"Dough",
-				Vector3.new(0, 0.55, 0),
-				Vector3.new(1.85, 0.67, 1.85),
-				if info:find("Dough") then cream else Color3.new(1, 1, 1),
-				true
-			)
-			if info:find("Sweet") then
-				piece(
-					"Sugar",
-					Vector3.new(0.36, 0.72, 0),
-					Vector3.new(0.72, 0.42, 0.72),
-					Color3.fromRGB(255, 244, 224),
-					true
-				)
-			end
-			return
-		end
 		piece("Sheet", Vector3.zero, Vector3.new(3.5, 0.15, 1.65), Color3.fromRGB(64, 71, 82))
 		piece("Parchment", Vector3.new(0, 0.09, 0), Vector3.new(3.3, 0.04, 1.5), Color3.fromRGB(242, 224, 195))
 		for i = -1, 1 do
@@ -204,8 +219,10 @@ local function bind(machine: string)
 	local carrier: BasePart? = nil
 	local function update(
 		state: {
+			Stock: { { Id: string, Name: string, Quantity: number, Unit: string } },
 			Status: string,
 			Held: string,
+			CarryingIngredients: boolean,
 			Board: string,
 			Oven: string,
 			Rack: { string },
@@ -213,6 +230,17 @@ local function bind(machine: string)
 		},
 		owner: Player?
 	)
+		for _, item in state.Stock do
+			local shelf = shelves[item.Id]
+			if shelf then
+				local stocked = item.Quantity > 0
+				shelf.Bag.Parent = if stocked then shelf.Stock else nil
+				if stocked or shelfOwner ~= owner then
+					shelf.Plaque.Parent = if stocked then shelf.Trim else nil
+				end
+			end
+		end
+		shelfOwner = owner
 		for _, label in signs do
 			label.Text = string.upper(state.Status)
 		end
@@ -269,8 +297,10 @@ local function bind(machine: string)
 		end
 		table.clear(grips)
 		if torso and char and state.Held ~= "" then
-			tray(state.Held, torso.CFrame * CFrame.new(0, 0.12, -1.65), torso)
-			local width = if state.Held:find("Ingredients") then 0.94 else 1.2
+			if not state.CarryingIngredients then
+				tray(state.Held, torso.CFrame * CFrame.new(0, 0.12, -1.65), torso)
+			end
+			local width = if state.CarryingIngredients then 1.14 else 1.2
 			for _, side in { "Left", "Right" } do
 				local arm = char:FindFirstChild(side .. "UpperArm")
 				local hand = char:FindFirstChild(side .. "Hand")

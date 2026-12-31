@@ -1,6 +1,6 @@
 --!strict
 
-export type Item = { Id: string, Name: string, Unit: "Gram" | "Count" }
+export type Item = { Id: string, Name: string, Unit: "Gram" | "Count", Storage: ("Pantry" | "Refrigerator")? }
 export type Offer = { Id: string, Item: Item, Grams: number, Price: number }
 export type Capability = "capability.bake" | "capability.fry" | "capability.hand"
 export type Equipment = { Id: string, Capability: Capability, Minimum: number, Maximum: number, CapacityGrams: number }

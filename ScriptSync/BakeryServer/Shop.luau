@@ -156,7 +156,7 @@ local function new(config: Catalog.Configuration, caseNames: { string })
 		if action == "Checkout" then
 			local ok, reason = bakery.Checkout("buy" .. id, payload)
 			if ok then
-				notify("Ingredients delivered to the pantry")
+				notify("Ingredients delivered")
 				revision += 1
 			end
 			return ok, reason
@@ -324,13 +324,18 @@ local function new(config: Catalog.Configuration, caseNames: { string })
 		local v = bakery.View()
 		local hand, prep, heat = held, board, oven
 		local seconds = math.max(0, (v.Due or v.Time) - v.Time)
+		local reserve = bakery.NeedsEmergencyFlour()
+		local gather = if selected and not hand and not reserve then selected.Ingredients else nil
 
 		local verbs: { [string]: string } = {
 
-			Pantry = if bakery.NeedsEmergencyFlour()
+			Pantry = if reserve
 				then "Use rainy-day flour"
 				elseif hand then (if hand.Stage == "Ingredients" then "Return ingredients" else "")
-				elseif selected then `Gather for {selected.Yield} {string.lower(selected.Product.Name)}s`
+				elseif selected then `Select Ingredients for {selected.Yield} {selected.Product.Name}{if selected.Yield
+						== 1
+					then ""
+					else "s"}`
 				else "",
 		}
 		if not hand and not customer then
@@ -397,14 +402,16 @@ local function new(config: Catalog.Configuration, caseNames: { string })
 				Reason = reason,
 			})
 		end
-		local stock: { { Name: string, Quantity: number, Unit: string } } = {}
+		local stock: { { Id: string, Name: string, Quantity: number, Unit: string } } = {}
 		local market: { { Id: string, Text: string, Price: number } } = {}
 		for _, offer in start.Offers do
 			local item = offer.Item
-			table.insert(
-				stock,
-				{ Name = item.Name, Quantity = v.Stock[item.Id] or 0, Unit = if item.Unit == "Gram" then "g" else "" }
-			)
+			table.insert(stock, {
+				Id = item.Id,
+				Name = item.Name,
+				Quantity = v.Stock[item.Id] or 0,
+				Unit = if item.Unit == "Gram" then "g" else "",
+			})
 			table.insert(market, {
 				Id = offer.Id,
 				Price = offer.Price,
@@ -433,6 +440,8 @@ local function new(config: Catalog.Configuration, caseNames: { string })
 		end
 		return {
 			Stock = stock,
+			Gather = gather,
+			CarryingIngredients = hand ~= nil and hand.Stage == "Ingredients",
 			Market = market,
 			Cases = cases,
 			Capacity = capacity,

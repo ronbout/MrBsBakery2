@@ -6,8 +6,11 @@ local Catalog = require(script.Parent.Catalog)
 local Content = require(script.Parent.Content)
 local Shop = require(script.Parent.Shop)
 local World = require(script.Parent.World)
-local config = Catalog.Resolve(Content.Standard, if Content.ActiveSeason then Content.Seasonal else nil)
-local world = World.Bind(Shop.MachineFor(config))
+local testing = Content.Testing and game:GetService("RunService"):IsStudio()
+local config = if testing
+	then Catalog.Resolve(Content.Playtest)
+	else Catalog.Resolve(Content.Standard, if Content.ActiveSeason then Content.Seasonal else nil)
+local world = World.Bind(Shop.MachineFor(config), config.Start.Offers)
 local shop = Shop.New(config, world.CaseNames)
 local remote = Instance.new("RemoteEvent")
 remote.Name = "BakeryAction"

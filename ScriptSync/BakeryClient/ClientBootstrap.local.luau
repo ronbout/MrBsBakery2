@@ -10,12 +10,15 @@ local remote = storage:WaitForChild("BakeryAction")
 assert(remote:IsA("RemoteEvent"), "Missing bakery actions")
 local live = workspace:WaitForChild("BakeryLive")
 local Preparation = require(script.Parent.Preparation)
+local Pantry = require(script.Parent.Pantry)
 local Oven = require(script.Parent.Oven)
 local bindKitchenCamera = require(script.Parent.KitchenCamera)
 type Choice = { Id: string, Text: string, Status: string, Reason: string? }
 
 type View = {
-	Stock: { { Name: string, Quantity: number, Unit: string } },
+	Gather: { Pantry.Ingredient }?,
+	CarryingIngredients: boolean,
+	Stock: { { Id: string, Name: string, Quantity: number, Unit: string } },
 	Market: { { Id: string, Text: string, Price: number } },
 	Cases: { { Name: string, Goods: { string }, Summary: string } },
 	Selected: string,
@@ -120,7 +123,7 @@ local status = label(sign, 40, 0, 64, 46, 14)
 status.TextColor3 = cream
 sign.Text = ""
 local recipes = button(top, "Recipes", 94, 4, 82, 42, green)
-local inventory = button(top, "Pantry", 180, 4, 70, 42, green)
+local inventory = button(top, "Stock", 180, 4, 70, 42, green)
 local work = button(top, "Kitchen", 254, 4, 85, 42, green)
 local market = button(top, "Market", 343, 4, 82, 42, cocoa)
 local note = panel("Message", 338, 68)
@@ -354,6 +357,10 @@ for i, b in options do
 		setPage("")
 	end)
 end
+local leftPantry = false
+local pantry = Pantry.new(screen, menu, function()
+	send("Pantry")
+end)
 local prep = Preparation.new(screen, function(step: unknown)
 	if state then
 		remote:FireServer("Prep", state.Revision, step)
@@ -374,13 +381,21 @@ local function canWatch(v: View, name: string): boolean
 end
 local function interact(name: string)
 	local v = state
-	if menu.Visible or oven.Active() or not v then
+	if menu.Visible or oven.Active() or pantry.Active() or not v then
 		return
 	end
 	if canWatch(v, name) then
 		oven.Watch()
 	elseif not v.Verbs[name] or v.Verbs[name] == "" then
 		return
+	elseif name == "Pantry" and v.CarryingIngredients and not leftPantry then
+		return
+	elseif name == "Pantry" and v.Gather then
+		local stock: { [string]: number } = {}
+		for _, item in v.Stock do
+			stock[item.Id] = item.Quantity
+		end
+		pantry.Open(v.Gather, stock)
 	elseif name == "Prep" and v.Work then
 		prep.Open()
 	else
@@ -426,6 +441,12 @@ local function station(point: BasePart)
 	local title = label(card, 2, 3, 162, 16, 12)
 	title.TextColor3 = Color3.fromRGB(255, 225, 161)
 	local action = button(card, "Interact", 0, 0, 166, 50, green)
+	if name == "Pantry" then
+		card.Size = UDim2.fromOffset(200, 58)
+		action.Size = card.Size
+		title.Size = UDim2.fromOffset(196, 16)
+		arrow.Position = UDim2.fromOffset(93, 50)
+	end
 	action.BackgroundTransparency = 1
 	action.TextSize = 14
 	action.Selectable = false
@@ -504,6 +525,9 @@ game:GetService("RunService").RenderStepped:Connect(function()
 		return
 	end
 	local pos = if char then char:GetPivot().Position else Vector3.zero
+	pantry.Carry(
+		if char and v.CarryingIngredients and not prep.Active() and not oven.Active() then char:GetPivot() else nil
+	)
 	local closest = 5
 	local target: Vector2? = nil
 	for _, item in stations do
@@ -515,6 +539,10 @@ game:GetService("RunService").RenderStepped:Connect(function()
 			then item.Point.CFrame:PointToObjectSpace(pos).Z < 4
 			else pos.Z < 0 and item.Front == (pos.Z > -5.8)
 		local inspecting = item.Display and distance < 2.9
+		if item.Name == "Pantry" and v.CarryingIngredients and not leftPantry then
+			leftPantry = char ~= nil and distance >= 5
+			continue
+		end
 		if item.Contents then
 			item.Contents.Visible = false
 		end
@@ -529,7 +557,11 @@ game:GetService("RunService").RenderStepped:Connect(function()
 			local xy, visible = camera:WorldToScreenPoint(item.Point.CFrame * item.Offset)
 			if visible then
 				local p = Vector2.new(
-					math.clamp(xy.X, 86, math.max(86, screen.AbsoluteSize.X - 86)),
+					math.clamp(
+						xy.X,
+						item.Card.Size.X.Offset / 2,
+						math.max(item.Card.Size.X.Offset / 2, screen.AbsoluteSize.X - item.Card.Size.X.Offset / 2)
+					),
 					math.clamp(xy.Y, 126, math.max(126, screen.AbsoluteSize.Y - 8))
 				)
 				item.ScreenPoint = p
@@ -574,7 +606,7 @@ game:GetService("RunService").RenderStepped:Connect(function()
 	end
 end)
 input.InputBegan:Connect(function(key, processed)
-	if processed or prep.Active() then
+	if processed or prep.Active() or pantry.Active() then
 		return
 	end
 	local k = key.KeyCode
@@ -601,6 +633,12 @@ end)
 remote.OnClientEvent:Connect(function(v: View, reason: string?)
 	local previous = state
 	state = v
+	if not v.CarryingIngredients then
+		leftPantry = false
+		if previous and previous.CarryingIngredients or reason then
+			pantry.Clear()
+		end
+	end
 	oven.Update(v.Oven, v.BakeProgress)
 	away.Text = `Step Away  •  {v.Remaining}s`
 	if not previous or previous.Revision ~= v.Revision or reason then
@@ -612,9 +650,9 @@ remote.OnClientEvent:Connect(function(v: View, reason: string?)
 		announce("BAKERY", v.Notice, 3)
 	elseif not previous then
 		announce("FIRST BATCH", "Open Recipes and choose what you'd like to bake.", 14)
-	elseif tip and previous.Held == "" and v.Held:find("Ingredients") then
+	elseif tip and previous.Held == "" and v.CarryingIngredients then
 		tip = false
-		announce("TIP", "Mix the ingredients at Prep, or return them to the pantry.", 6)
+		announce("TIP", "Mix the ingredients at Prep.", 6)
 	elseif previous.Board ~= v.Board and v.Board ~= "" then
 		expires = 0
 	end
@@ -637,7 +675,10 @@ while task.wait(0.08) do
 		if page == "Market" then
 			drawCart(v)
 		end
-		heading.Text = if page == "Market" then "Market   •   " .. v.Balance .. " coins" else page
+		heading.Text = if page == "Market"
+			then "Market   •   " .. v.Balance .. " coins"
+			elseif page == "Pantry" then "Pantry & Fridge"
+			else page
 		for i, b in options do
 			local choice = v.Recipes[i]
 			b.Visible = page == "Recipes" and choice ~= nil

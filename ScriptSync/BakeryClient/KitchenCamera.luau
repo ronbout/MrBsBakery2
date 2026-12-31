@@ -8,7 +8,10 @@ local function bind(): ()
 	params.FilterType = Enum.RaycastFilterType.Include
 	params.FilterDescendantsInstances = { bakery:WaitForChild("InstalledEquipment") }
 	local function include(item: Instance)
-		if item.Name == "Pantry" or item.Name == "Mint icebox" then
+		if item.Name == "Mint icebox" then
+			-- Keep the original fixed obstruction even when the clickable door swings out.
+			params:AddToFilter(assert(item:FindFirstChild("Cabinet")))
+		elseif item.Name == "Pantry" then
 			params:AddToFilter(item)
 		end
 	end
