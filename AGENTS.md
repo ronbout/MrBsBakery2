@@ -1,8 +1,12 @@
-# Mr. B's Bakery — development guide
+# Mr. B's Magical Bakery — development guide
 
 **Boutron Software · “Work smarter at working harder.”**
 
 Work only in `Mr. B's Bakery - Development`. The Roblox development target is place `120840148950751`, universe `10795935931`. The original prototype and sibling repositories are separate. Check the actual working directory and Git root before editing. A chat can open in the wrong directory.
+
+## Creative direction
+
+**Mr. B's Magical Bakery** is the working title. Keep the existing Roblox experience name, project paths and technical identifiers. Follow the [game plan's creative direction](Architecture/GAME_PLAN.md#creative-direction) when making design choices. Keep hands-on baking, business management and progression central. Weave culinary magic into the familiar neighborhood bakery while preserving the approved kitchen aesthetic and readable interactions. Future possibilities do not authorize new systems or speculative engineering.
 
 ## Start every assignment
 

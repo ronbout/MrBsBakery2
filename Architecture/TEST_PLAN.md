@@ -1,4 +1,4 @@
-# Mr. B's Bakery — verification and release gates
+# Mr. B's Magical Bakery — verification and release gates
 
 [Operating guide](../AGENTS.md) · [Game plan](GAME_PLAN.md) · [Architecture](ARCHITECTURE.md) · [Status](../README.md)
 

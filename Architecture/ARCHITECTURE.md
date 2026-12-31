@@ -1,4 +1,4 @@
-# Mr. B's Bakery — architecture
+# Mr. B's Magical Bakery — architecture
 
 [Operating guide](../AGENTS.md) · [Product decisions](GAME_PLAN.md) · [Verification and milestones](TEST_PLAN.md)
 

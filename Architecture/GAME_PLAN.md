@@ -1,4 +1,4 @@
-# Mr. B's Bakery — game plan
+# Mr. B's Magical Bakery — game plan
 
 [Development guide](../AGENTS.md) · [Technical design](ARCHITECTURE.md) · [Verification](TEST_PLAN.md) · [Current status](../README.md)
 
@@ -6,13 +6,23 @@ This is the authority for product intent and scope. **Required** means a commerc
 
 ## Player promise
 
-Mr. B's Bakery is a single-player bakery management, cooking and lifestyle experience in a living, explorable community. The bakery is the first playable center. Its earnings support the player's business, creativity and eventually a life beyond the shop. No cooperative bakery, Bakery Team, player trading or multiplayer coordination.
+**Mr. B's Magical Bakery** is the working title for a single-player game about baking by hand, running a neighborhood bakery and growing a business in a living, explorable community. Culinary magic is part of everyday life here. The bakery is the first playable center. Its earnings support the player's business, creativity and eventually a life beyond the shop. No cooperative bakery, Bakery Team, player trading or multiplayer coordination.
 
 - **Depth without compulsory complexity.** A hands-on pastry maker, a careful manager and a decorator should all find satisfying decisions. Show detail on demand. Use assistance to remove repetitive work while retaining decisions about products, supplies, timing and spending.
 - **Playing alone shouldn't mean feeling alone.** Let a familiar customer remember a preference, return for a favorite pastry or recognize an accomplishment. A few distinctive encounters carry more weight than a crowd of interchangeable visitors.
 - **Respect time and effort.** Ordinary successful attempts have value. Preserve progress, acquired goods and the ability to recover. Players can leave and resume without routine offline penalties. No deliberately frustrating obstacle exists to sell relief.
 
 The intended appeal is the combination of making something visibly personal, seeing someone choose it, earning useful income and choosing how to improve the shop or personal surroundings. A player's idea of success may change from chef to entrepreneur to collector.
+
+## Creative direction
+
+**A bakery first, with magic woven throughout.** Keep the shop recognizable and the approved kitchen aesthetic intact. The neighborhood should feel warm, whimsical, mysterious and alive. Small touches in ordinary cooking, equipment and surroundings can suggest magic. A curl of steam might briefly take the shape of a wheat stalk while the player can still see the crust browning.
+
+Ordinary recipes and ingredients coexist with magical ingredients, spells and enchantments. A recipe may require a magical ingredient, an enchantment the player has acquired, both or neither. Keep production composable so players can experiment with individual components and discover how they work together. Give magic consistent rules and playful, visible consequences. Even a surprising result should leave a clue about what caused it.
+
+**Mr. B** is the bakery's mysterious elderly owner and a powerful practitioner of culinary magic. He occasionally appears to mentor the player, teach spells and recognize their progress. The player makes the day-to-day cooking and business decisions.
+
+**Future possibilities** include magical customer reactions, hidden recipes, quests, magical progression and unexpected outcomes from experimentation. This direction guides creative choices without adding systems or acceptance requirements to the current milestone.
 
 ## First session and returning play
 

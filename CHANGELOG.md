@@ -2,6 +2,8 @@
 
 ## In development — Cooking Experience (0.2.0)
 
+- Adopted **Mr. B's Magical Bakery** as the working title and established culinary magic as part of the [creative direction](Architecture/GAME_PLAN.md#creative-direction). The Roblox experience name is unchanged.
+
 - Added a hinged, illuminated refrigerator and continuous gathering across dry and chilled shelves.
 
 - Separated the Studio test start from the zero-coin opening. Added milk and brioche buns for testing.

@@ -1,4 +1,6 @@
-# Mr. B's Bakery - Development
+# Mr. B's Magical Bakery — Development
+
+**Working title.** A neighborhood bakery where players bake by hand, run the business and discover culinary magic. See the [creative direction](Architecture/GAME_PLAN.md#creative-direction). The Roblox development experience remains `Mr. B's Bakery - Development`.
 
 **0.2.0 — Cooking Experience** is in development. Start Play with one client. The bakery resets each session.
 
